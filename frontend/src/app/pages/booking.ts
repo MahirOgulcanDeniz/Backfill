@@ -1,6 +1,7 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
@@ -9,6 +10,7 @@ import { errorCode, errorMessage } from '../core/errors';
 import { Appointment, DentistSummary, Slot, Treatment } from '../core/models';
 import { Notifier } from '../core/notifier';
 import { DateField } from '../shared/date-field';
+import { WaitlistDialog, WaitlistDialogData } from './waitlist-dialog';
 
 const DAYS_IN_STRIP = 14;
 
@@ -21,6 +23,7 @@ const DAYS_IN_STRIP = 14;
 export class BookingPage {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
 
   protected readonly today = clinicToday();
@@ -81,6 +84,24 @@ export class BookingPage {
     const error = this.slots.error() ?? this.dentists.error() ?? this.treatments.error();
     return error ? errorMessage(error) : '';
   });
+
+  protected joinWaitlist(): void {
+    const treatment = this.treatments.value().find((t) => t.id === this.treatmentId());
+    if (!treatment) {
+      return;
+    }
+    this.dialog
+      .open<WaitlistDialog, WaitlistDialogData, boolean>(WaitlistDialog, {
+        data: { treatment, dentists: this.dentists.value(), date: this.date() },
+      })
+      .afterClosed()
+      .subscribe((joined) => {
+        if (joined) {
+          this.notifier.show('Bekleme listesine girdin. Teklif gelirse burada görürsün.');
+          this.router.navigateByUrl('/randevularim');
+        }
+      });
+  }
 
   protected book(slot: Slot): void {
     if (this.booking()) {

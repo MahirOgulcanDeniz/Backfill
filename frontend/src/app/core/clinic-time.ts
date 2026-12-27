@@ -8,6 +8,7 @@ const OFFSET = '+03:00';
 const formats = {
   time: { hour: '2-digit', minute: '2-digit' },
   day: { weekday: 'long', day: 'numeric', month: 'long' },
+  date: { day: 'numeric', month: 'long' },
   full: {
     weekday: 'short',
     day: 'numeric',

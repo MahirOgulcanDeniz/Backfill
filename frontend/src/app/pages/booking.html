@@ -69,6 +69,16 @@
     }
   </section>
 
+  <section class="waitlist">
+    <div>
+      <h2>Uygun saat bulamadın mı?</h2>
+      <p>Bekleme listesine gir. Biri iptal ederse saat sırayla teklif edilir.</p>
+    </div>
+    <button matButton="outlined" [disabled]="!treatmentId()" (click)="joinWaitlist()">
+      Bekleme listesine gir
+    </button>
+  </section>
+
   @if (selected(); as slot) {
     <div class="summary">
       <p>

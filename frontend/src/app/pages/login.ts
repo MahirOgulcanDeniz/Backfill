@@ -27,9 +27,17 @@ export class LoginPage {
   protected readonly error = signal('');
 
   protected readonly accounts: { id: DemoAccount; name: string; hint: string }[] = [
-    { id: 'AYSE', name: 'Hasta Ayşe', hint: 'Yaklaşan randevuları var, birini iptal edebilir.' },
-    { id: 'CAN', name: 'Hasta Can', hint: 'Boş saatlere bakıp randevu alabilir.' },
-    { id: 'ADMIN', name: 'Admin', hint: 'Hekimleri, saatleri ve tüm randevuları yönetir.' },
+    {
+      id: 'AYSE',
+      name: 'Hasta Ayşe',
+      hint: 'Önce buradan gir ve yaklaşan bir randevuyu iptal et.',
+    },
+    {
+      id: 'CAN',
+      name: 'Hasta Can',
+      hint: 'Bekleme listesinde ilk sırada. Boşalan saat ona teklif edilir.',
+    },
+    { id: 'ADMIN', name: 'Admin', hint: 'Randevuları, hekimleri ve çalışma saatlerini yönetir.' },
   ];
 
   protected readonly form = this.fb.group({

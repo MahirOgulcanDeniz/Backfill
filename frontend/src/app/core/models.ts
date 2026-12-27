@@ -55,3 +55,18 @@ export interface TimeOff extends Slot {
   id: number;
   reason: string | null;
 }
+
+export interface WaitlistEntry {
+  id: number;
+  treatmentName: string;
+  dentistName: string | null;
+  dateFrom: string;
+  dateTo: string;
+}
+
+export interface Offer extends Slot {
+  id: number;
+  treatmentName: string;
+  dentistName: string;
+  secondsLeft: number;
+}

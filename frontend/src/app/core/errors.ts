@@ -15,6 +15,9 @@ const messages: Record<string, string> = {
   TREATMENT_NOT_OFFERED: 'Hekim bu hizmeti artık vermiyor.',
   APPOINTMENT_NOT_CANCELLABLE: 'Bu randevu artık iptal edilemez.',
   APPOINTMENT_NOT_MARKABLE: 'Yalnızca saati geçmiş randevular işaretlenebilir.',
+  ALREADY_ON_WAITLIST: 'Bu hizmet için bu tarihlerde zaten bekleme listesindesin.',
+  OFFER_EXPIRED: 'Teklifin süresi doldu. Saat sıradaki kişiye geçti.',
+  OFFER_NOT_PENDING: 'Bu teklif zaten yanıtlandı.',
   TIME_OFF_CONFLICT: 'Bu tarihlerde aktif randevu var. Önce randevuları iptal et.',
 };
 
