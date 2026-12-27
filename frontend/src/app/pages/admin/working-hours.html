@@ -17,7 +17,9 @@
     </section>
   }
 
-  @if (hours.hasValue()) {
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (hours.hasValue()) {
     <p class="soft">İki aralığın arası öğle molasıdır.</p>
     <ul class="rows">
       @for (day of days(); track day.id) {

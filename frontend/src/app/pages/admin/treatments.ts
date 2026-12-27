@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { loadError } from '../../core/errors';
 import { Treatment } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 
@@ -54,7 +55,7 @@ import { Notifier } from '../../core/notifier';
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button matButton type="button" mat-dialog-close>Vazgeç</button>
-        <button matButton="filled">Kaydet</button>
+        <button matButton="filled" [disabled]="busy()">Kaydet</button>
       </mat-dialog-actions>
     </form>
   `,
@@ -74,14 +75,20 @@ class TreatmentDialog {
     ...new Set([15, 30, 45, 60, 75, 90, 120, 150, 180, this.value.durationMinutes]),
   ].sort((a, b) => a - b);
 
+  protected readonly busy = signal(false);
+
   protected save(): void {
+    this.busy.set(true);
     const url = '/api/admin/treatments';
     const request = this.treatment
       ? this.http.put(`${url}/${this.treatment.id}`, this.value)
       : this.http.post(url, this.value);
     request.subscribe({
       next: () => this.dialogRef.close(true),
-      error: (error: unknown) => this.notifier.error(error),
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.notifier.error(error);
+      },
     });
   }
 }
@@ -93,6 +100,9 @@ class TreatmentDialog {
     <div class="page">
       <h1>Hizmetler</h1>
       <div><button matButton="filled" (click)="edit(null)">Hizmet ekle</button></div>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
       <ul class="rows">
         @for (treatment of treatments.hasValue() ? treatments.value() : []; track treatment.id) {
           <li class="row">
@@ -115,6 +125,8 @@ class TreatmentDialog {
 export class AdminTreatments {
   private readonly dialog = inject(MatDialog);
   protected readonly treatments = httpResource<Treatment[]>(() => '/api/admin/treatments');
+
+  protected readonly error = computed(() => loadError(this.treatments));
 
   protected edit(treatment: Treatment | null): void {
     this.dialog

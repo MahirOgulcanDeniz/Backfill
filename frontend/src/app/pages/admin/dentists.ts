@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { loadError } from '../../core/errors';
 import { Dentist, Treatment } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 
@@ -59,7 +60,7 @@ interface DentistDialogData {
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button matButton type="button" mat-dialog-close>Vazgeç</button>
-        <button matButton="filled">Kaydet</button>
+        <button matButton="filled" [disabled]="busy()">Kaydet</button>
       </mat-dialog-actions>
     </form>
   `,
@@ -76,14 +77,20 @@ class DentistDialog {
     treatmentIds: this.data.dentist?.treatmentIds ?? [],
   };
 
+  protected readonly busy = signal(false);
+
   protected save(): void {
+    this.busy.set(true);
     const url = '/api/admin/dentists';
     const request = this.data.dentist
       ? this.http.put(`${url}/${this.data.dentist.id}`, this.value)
       : this.http.post(url, this.value);
     request.subscribe({
       next: () => this.dialogRef.close(true),
-      error: (error: unknown) => this.notifier.error(error),
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.notifier.error(error);
+      },
     });
   }
 }
@@ -99,6 +106,9 @@ class DentistDialog {
           Hekim ekle
         </button>
       </div>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
       <ul class="rows">
         @for (dentist of rows(); track dentist.id) {
           <li class="row">
@@ -134,6 +144,8 @@ export class AdminDentists {
         .join(', '),
     }));
   });
+
+  protected readonly error = computed(() => loadError(this.dentists, this.treatments));
 
   protected edit(dentist: Dentist | null): void {
     const treatments = this.treatments.hasValue() ? this.treatments.value() : [];

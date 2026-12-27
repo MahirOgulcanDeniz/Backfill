@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { switchMap } from 'rxjs';
 import { ClinicPipe, addDays, clinicToday, formatClinic, toInstant } from '../../core/clinic-time';
+import { loadError } from '../../core/errors';
 import { TimeOff } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 import { confirm } from '../../shared/confirm-dialog';
@@ -38,7 +39,11 @@ import { DentistSelect } from './dentist-select';
             <mat-label>Açıklama (isteğe bağlı)</mat-label>
             <input matInput maxlength="200" [(ngModel)]="reason" />
           </mat-form-field>
-          <button matButton="filled" [disabled]="!dentistId() || from() > to()" (click)="add()">
+          <button
+            matButton="filled"
+            [disabled]="!dentistId() || from() > to() || busy()"
+            (click)="add()"
+          >
             İzin ekle
           </button>
         </div>
@@ -59,7 +64,9 @@ import { DentistSelect } from './dentist-select';
               </li>
             }
           </ul>
-        } @else if (!timeOff.isLoading()) {
+        } @else if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        } @else if (timeOff.hasValue()) {
           <p class="empty">Bu hekimin yaklaşan izni yok.</p>
         }
       </section>
@@ -81,6 +88,7 @@ export class AdminTimeOff {
   protected readonly from = signal(addDays(this.today, 1));
   protected readonly to = signal(addDays(this.today, 1));
   protected readonly reason = signal('');
+  protected readonly busy = signal(false);
 
   private readonly url = computed(() => `/api/admin/dentists/${this.dentistId()}/time-off`);
   protected readonly timeOff = httpResource<TimeOff[]>(() =>
@@ -88,7 +96,10 @@ export class AdminTimeOff {
   );
   protected readonly rows = computed(() => (this.timeOff.hasValue() ? this.timeOff.value() : []));
 
+  protected readonly error = computed(() => loadError(this.timeOff));
+
   protected add(): void {
+    this.busy.set(true);
     this.http
       .post(this.url(), {
         startsAt: toInstant(this.from(), '00:00'),
@@ -97,11 +108,15 @@ export class AdminTimeOff {
       })
       .subscribe({
         next: () => {
+          this.busy.set(false);
           this.reason.set('');
           this.notifier.show('İzin eklendi.');
           this.timeOff.reload();
         },
-        error: (error: unknown) => this.notifier.error(error),
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.notifier.error(error);
+        },
       });
   }
 

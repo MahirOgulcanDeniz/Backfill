@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ClinicPipe } from '../../core/clinic-time';
+import { loadError } from '../../core/errors';
 import { DayOfWeek, WorkingHours, WorkingInterval, dayNames } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 import { DentistSelect } from './dentist-select';
@@ -42,6 +43,7 @@ export class AdminWorkingHours {
   protected readonly hours = httpResource<WorkingHours>(() =>
     this.dentistId() ? `/api/admin/dentists/${this.dentistId()}/working-hours` : undefined,
   );
+  protected readonly error = computed(() => loadError(this.hours));
   protected readonly affected = computed(() =>
     this.hours.hasValue() ? this.hours.value().affectedAppointments : [],
   );
@@ -100,13 +102,16 @@ export class AdminWorkingHours {
       );
       return;
     }
+    const dentistId = this.dentistId();
     this.saving.set(true);
     this.http
-      .put<WorkingHours>(`/api/admin/dentists/${this.dentistId()}/working-hours`, { intervals })
+      .put<WorkingHours>(`/api/admin/dentists/${dentistId}/working-hours`, { intervals })
       .subscribe({
         next: (hours) => {
           this.saving.set(false);
-          this.hours.set(hours);
+          if (dentistId === this.dentistId()) {
+            this.hours.set(hours);
+          }
           this.notifier.show('Çalışma saatleri kaydedildi.');
         },
         error: (error: unknown) => {

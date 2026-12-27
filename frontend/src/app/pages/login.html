@@ -22,7 +22,7 @@
   <section class="entry" aria-live="polite">
     @if (config.hasValue() && config.value().demoMode) {
       <h2>Bir hesap seç ve dene</h2>
-      <p class="soft">Kayıt gerekmez. Tüm kişiler ve veriler kurgudur, her gün sıfırlanır.</p>
+      <p class="soft">Kayıt gerekmez. Tüm kişiler ve veriler kurgudur, saatte bir sıfırlanır.</p>
       <div class="accounts">
         @for (account of accounts; track account.id) {
           <button type="button" class="account" [disabled]="busy()" (click)="enterDemo(account.id)">

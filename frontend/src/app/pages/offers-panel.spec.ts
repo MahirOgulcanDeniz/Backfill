@@ -55,4 +55,18 @@ describe('OffersPanel', () => {
     fixture.detectChanges();
     expect(text()).not.toContain('Kabul et');
   });
+
+  it('ignores a poll that was already under way when the offer was answered', () => {
+    vi.advanceTimersByTime(10_000);
+    const stale = backend.expectOne('/api/offers');
+
+    (fixture.nativeElement as HTMLElement).querySelector('button')!.click();
+    backend.expectOne('/api/offers/7/accept').flush(null);
+    vi.advanceTimersByTime(0);
+
+    expect(stale.cancelled).toBe(true);
+    backend.expectOne('/api/offers').flush([]);
+    fixture.detectChanges();
+    expect(text()).not.toContain('Kabul et');
+  });
 });

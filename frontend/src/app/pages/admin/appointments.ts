@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { switchMap } from 'rxjs';
 import { ClinicPipe, addDays, clinicToday, formatClinic } from '../../core/clinic-time';
-import { errorMessage } from '../../core/errors';
+import { loadError } from '../../core/errors';
 import { Appointment, AppointmentStatus, Dentist } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 import { confirm } from '../../shared/confirm-dialog';
@@ -54,8 +54,7 @@ export class AdminAppointments {
     if (this.from() > this.to()) {
       return 'Başlangıç günü bitiş gününden sonra olamaz.';
     }
-    const error = this.appointments.error();
-    return error ? errorMessage(error) : '';
+    return loadError(this.appointments);
   });
 
   protected canCancel(appointment: Appointment): boolean {

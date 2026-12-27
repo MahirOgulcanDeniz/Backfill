@@ -2,7 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { EMPTY, Subject, catchError, exhaustMap, interval, merge, timer } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  exhaustMap,
+  interval,
+  startWith,
+  switchMap,
+  timer,
+} from 'rxjs';
 import { ClinicPipe } from '../core/clinic-time';
 import { Offer } from '../core/models';
 import { Notifier } from '../core/notifier';
@@ -127,10 +136,14 @@ export class OffersPanel {
   );
 
   constructor() {
-    merge(timer(0, POLL_INTERVAL_MS), this.refresh)
+    const poll = timer(0, POLL_INTERVAL_MS).pipe(
+      // A failed poll is not worth a message; the next one is only seconds away.
+      exhaustMap(() => this.http.get<Offer[]>('/api/offers').pipe(catchError(() => EMPTY))),
+    );
+    this.refresh
       .pipe(
-        // A failed poll is not worth a message; the next one is only seconds away.
-        exhaustMap(() => this.http.get<Offer[]>('/api/offers').pipe(catchError(() => EMPTY))),
+        startWith(undefined),
+        switchMap(() => poll),
         takeUntilDestroyed(),
       )
       .subscribe((offers) => this.show(offers));

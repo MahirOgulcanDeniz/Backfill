@@ -1,8 +1,8 @@
 <div class="page">
   <h1>Randevularım</h1>
 
-  @if (loadError()) {
-    <p class="error" role="alert">{{ loadError() }}</p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
   }
 
   <app-offers (answered)="reload()" />
@@ -21,7 +21,7 @@
           </li>
         }
       </ul>
-    } @else if (!appointments.isLoading()) {
+    } @else if (appointments.hasValue()) {
       <p class="empty">Yaklaşan randevun yok. <a routerLink="/randevu-al">Randevu al</a></p>
     }
   </section>
@@ -43,7 +43,7 @@
           </li>
         }
       </ul>
-    } @else if (!entries.isLoading()) {
+    } @else if (entries.hasValue()) {
       <p class="empty">
         Bekleme listesinde değilsin. <a routerLink="/randevu-al">Randevu al</a> ekranında uygun saat
         bulamazsan listeye girebilirsin.

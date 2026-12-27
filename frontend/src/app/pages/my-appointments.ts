@@ -5,7 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { ClinicPipe, formatClinic } from '../core/clinic-time';
-import { errorMessage } from '../core/errors';
+import { loadError } from '../core/errors';
 import { Appointment, WaitlistEntry } from '../core/models';
 import { Notifier } from '../core/notifier';
 import { confirm } from '../shared/confirm-dialog';
@@ -26,10 +26,7 @@ export class MyAppointmentsPage {
   protected readonly entries = httpResource<WaitlistEntry[]>(() => '/api/waitlist');
   protected readonly upcoming = computed(() => this.all().filter(isUpcoming).reverse());
   protected readonly past = computed(() => this.all().filter((a) => !isUpcoming(a)));
-  protected readonly loadError = computed(() => {
-    const error = this.appointments.error() ?? this.entries.error();
-    return error ? errorMessage(error) : '';
-  });
+  protected readonly error = computed(() => loadError(this.appointments, this.entries));
 
   protected cancel(appointment: Appointment): void {
     confirm(this.dialog, {

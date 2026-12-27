@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, signal } from '@angular/core';
 import { addDays, clinicToday } from '../core/clinic-time';
-import { errorMessage } from '../core/errors';
+import { loadError } from '../core/errors';
 import { Report, dayNames } from '../core/models';
 import { Bar, BarList } from '../shared/bar-list';
 import { DateField } from '../shared/date-field';
@@ -14,7 +14,8 @@ import { DateField } from '../shared/date-field';
 })
 export class ReportsPage {
   protected readonly from = signal(addDays(clinicToday(), -30));
-  protected readonly to = signal(addDays(clinicToday(), -1));
+  /** Includes the coming week, so an appointment recovered just now is already counted. */
+  protected readonly to = signal(addDays(clinicToday(), 7));
 
   protected readonly report = httpResource<Report>(() =>
     this.from() <= this.to()
@@ -25,8 +26,7 @@ export class ReportsPage {
     if (this.from() > this.to()) {
       return 'Başlangıç günü bitiş gününden sonra olamaz.';
     }
-    const error = this.report.error();
-    return error ? errorMessage(error) : '';
+    return loadError(this.report);
   });
 
   protected readonly dentists = computed<Bar[]>(() =>

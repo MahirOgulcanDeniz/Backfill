@@ -1,7 +1,8 @@
 import { httpResource } from '@angular/common/http';
-import { Component, linkedSignal, output, effect } from '@angular/core';
+import { Component, computed, effect, linkedSignal, output } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { loadError } from '../../core/errors';
 import { Dentist } from '../../core/models';
 
 /** Lets the admin pick whose schedule to edit, starting with the first dentist. */
@@ -12,11 +13,14 @@ import { Dentist } from '../../core/models';
     <mat-form-field subscriptSizing="dynamic">
       <mat-label>Hekim</mat-label>
       <mat-select [value]="selected()" (valueChange)="selected.set($event)">
-        @for (dentist of dentists.value(); track dentist.id) {
+        @for (dentist of dentists.hasValue() ? dentists.value() : []; track dentist.id) {
           <mat-option [value]="dentist.id">{{ dentist.fullName }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
   `,
 })
 export class DentistSelect {
@@ -27,6 +31,8 @@ export class DentistSelect {
   protected readonly selected = linkedSignal<number | null>(() =>
     this.dentists.hasValue() ? (this.dentists.value()[0]?.id ?? null) : null,
   );
+
+  protected readonly error = computed(() => loadError(this.dentists));
 
   constructor() {
     effect(() => {

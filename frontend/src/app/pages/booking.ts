@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { ClinicPipe, addDays, clinicToday, formatClinic } from '../core/clinic-time';
-import { errorCode, errorMessage } from '../core/errors';
+import { errorCode, loadError } from '../core/errors';
 import { Appointment, DentistSummary, Slot, Treatment } from '../core/models';
 import { Notifier } from '../core/notifier';
 import { DateField } from '../shared/date-field';
@@ -80,10 +80,9 @@ export class BookingPage {
   });
   protected readonly booking = signal(false);
 
-  protected readonly slotsError = computed(() => {
-    const error = this.slots.error() ?? this.dentists.error() ?? this.treatments.error();
-    return error ? errorMessage(error) : '';
-  });
+  protected readonly slotsError = computed(() =>
+    loadError(this.slots, this.dentists, this.treatments),
+  );
 
   protected joinWaitlist(): void {
     const treatment = this.treatments.value().find((t) => t.id === this.treatmentId());
