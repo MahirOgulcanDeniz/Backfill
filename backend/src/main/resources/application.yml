@@ -18,6 +18,7 @@ server:
   compression:
     enabled: true
   tomcat:
+    max-http-form-post-size: 64KB
     threads:
       max: 30
 

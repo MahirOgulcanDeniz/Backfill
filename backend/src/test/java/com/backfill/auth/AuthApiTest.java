@@ -72,6 +72,30 @@ class AuthApiTest extends IntegrationTest {
                 .andExpect(jsonPath("$.errors.length()").value(3));
     }
 
+    @Test
+    void tooManyWrongPasswordsLockTheAddressForAWhile() throws Exception {
+        String login = """
+                {"email": "locked@example.com", "password": "correct-horse"}""";
+        send("/api/auth/register", REGISTRATION.replace("Ayse@Example.com", "locked@example.com"));
+        for (int i = 0; i < 10; i++) {
+            send("/api/auth/login", login.replace("correct-horse", "wrong-password"))
+                    .andExpect(status().isUnauthorized());
+        }
+        send("/api/auth/login", login)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("TOO_MANY_ATTEMPTS"));
+
+        clock.advance(Duration.ofMinutes(15).plusSeconds(1));
+        send("/api/auth/login", login).andExpect(status().isOk());
+    }
+
+    @Test
+    void oversizedBodiesAreRejected() throws Exception {
+        send("/api/auth/login", "{\"email\": \"" + "a".repeat(100_000) + "\", \"password\": \"x\"}")
+                .andExpect(status().isContentTooLarge())
+                .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
+    }
+
     private ResultActions send(String url, String json) throws Exception {
         return mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(json));
     }

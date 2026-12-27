@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -59,6 +60,17 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = Problems.of(ErrorCode.VALIDATION_FAILED, "Some fields are invalid");
         problem.setProperty("errors", errors);
         return handleExceptionInternal(ex, problem, headers, status, request);
+    }
+
+    /** Jackson wraps the error thrown when a body is too large. */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (ex.getMostSpecificCause() instanceof ApiException cause) {
+            ProblemDetail problem = Problems.of(cause.code(), cause.getMessage());
+            return handleExceptionInternal(ex, problem, headers, cause.code().status(), request);
+        }
+        return super.handleHttpMessageNotReadable(ex, headers, status, request);
     }
 
     /** Gives errors raised by Spring MVC itself a code as well. */

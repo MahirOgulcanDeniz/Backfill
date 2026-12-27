@@ -23,15 +23,17 @@ class AuthService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokens;
+    private final LoginThrottle throttle;
     private final BackfillProperties properties;
     private final Clock clock;
     private final String dummyHash;
 
     AuthService(UserRepository users, PasswordEncoder passwordEncoder, TokenService tokens,
-            BackfillProperties properties, Clock clock) {
+            LoginThrottle throttle, BackfillProperties properties, Clock clock) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.tokens = tokens;
+        this.throttle = throttle;
         this.properties = properties;
         this.clock = clock;
         this.dummyHash = passwordEncoder.encode("no such user");
@@ -51,13 +53,20 @@ class AuthService {
     }
 
     SessionResponse login(LoginRequest request) {
-        Optional<User> user = users.findByEmail(normalize(request.email()));
+        if (properties.demoMode()) {
+            throw new ApiException(ErrorCode.FORBIDDEN, "The demo has no password sign-in");
+        }
+        String email = normalize(request.email());
+        throttle.check(email);
+        Optional<User> user = users.findByEmail(email);
         // Always verify a hash, so response times do not reveal which addresses are registered.
         boolean matches = passwordEncoder.matches(
                 request.password(), user.map(User::getPasswordHash).orElse(dummyHash));
         if (user.isEmpty() || !matches) {
+            throttle.failed(email);
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS, "Wrong email address or password");
         }
+        throttle.succeeded(email);
         return sessionFor(user.get());
     }
 
