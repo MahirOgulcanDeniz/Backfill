@@ -35,6 +35,8 @@ springdoc:
 backfill:
   jwt-secret: ${JWT_SECRET:}
   jwt-ttl: 60m
+  offer-ttl: ${OFFER_TTL:15m}
+  min-offer-lead: 2h
   demo-mode: ${DEMO_MODE:false}
   admin-email: ${ADMIN_EMAIL:}
   admin-password: ${ADMIN_PASSWORD:}

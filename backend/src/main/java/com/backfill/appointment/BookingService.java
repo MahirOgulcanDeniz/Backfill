@@ -11,6 +11,7 @@ import com.backfill.common.TimeRange;
 import com.backfill.schedule.DentistCalendar;
 import com.backfill.user.User;
 import com.backfill.user.UserRepository;
+import com.backfill.waitlist.SlotRefiller;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -36,15 +37,17 @@ public class BookingService {
     private final UserRepository users;
     private final AppointmentRepository appointments;
     private final DentistCalendar calendar;
+    private final SlotRefiller refiller;
     private final Clock clock;
 
     BookingService(DentistRepository dentists, TreatmentRepository treatments, UserRepository users,
-            AppointmentRepository appointments, DentistCalendar calendar, Clock clock) {
+            AppointmentRepository appointments, DentistCalendar calendar, SlotRefiller refiller, Clock clock) {
         this.dentists = dentists;
         this.treatments = treatments;
         this.users = users;
         this.appointments = appointments;
         this.calendar = calendar;
+        this.refiller = refiller;
         this.clock = clock;
     }
 
@@ -102,9 +105,11 @@ public class BookingService {
                 .toList();
     }
 
+    /** The freed slot is offered to the waitlist before this transaction makes it visible to anyone. */
     private AppointmentResponse cancel(Long appointmentId, Optional<Long> dentistId) {
         Appointment appointment = lockAndLoad(appointmentId, dentistId);
         appointment.cancel(clock.instant());
+        refiller.offerToNext(appointment);
         return AppointmentResponse.from(appointment);
     }
 

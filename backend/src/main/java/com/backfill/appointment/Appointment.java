@@ -61,6 +61,22 @@ public class Appointment {
         return new Appointment(dentist, patient, treatment, startsAt, AppointmentStatus.BOOKED, now);
     }
 
+    /** Reserves a slot for someone on the waitlist while their offer is open. */
+    public static Appointment held(
+            Dentist dentist, User patient, Treatment treatment, Instant startsAt, Instant now) {
+        return new Appointment(dentist, patient, treatment, startsAt, AppointmentStatus.HELD, now);
+    }
+
+    public void confirm() {
+        requireHeld();
+        status = AppointmentStatus.BOOKED;
+    }
+
+    public void release() {
+        requireHeld();
+        status = AppointmentStatus.RELEASED;
+    }
+
     public void cancel(Instant now) {
         if (status != AppointmentStatus.BOOKED || !now.isBefore(startsAt)) {
             throw new ApiException(ErrorCode.APPOINTMENT_NOT_CANCELLABLE,
@@ -76,6 +92,12 @@ public class Appointment {
                     "Only booked appointments whose time has passed can be marked as no-show");
         }
         status = AppointmentStatus.NO_SHOW;
+    }
+
+    private void requireHeld() {
+        if (status != AppointmentStatus.HELD) {
+            throw new IllegalStateException("Appointment " + id + " is not held but " + status);
+        }
     }
 
     public TimeRange range() {
