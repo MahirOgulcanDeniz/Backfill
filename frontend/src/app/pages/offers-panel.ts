@@ -21,7 +21,6 @@ const POLL_INTERVAL_MS = 10_000;
 interface TimedOffer extends Offer {
   // in browser time, computed from secondsLeft
   deadline: number;
-  total: number;
 }
 
 @Component({
@@ -30,22 +29,21 @@ interface TimedOffer extends Offer {
   template: `
     @for (offer of open(); track offer.id) {
       <article>
-        <div class="gap">
-          <h2>Bu saat senin için ayrıldı</h2>
-          <p class="when">{{ offer.startsAt | clinic }}</p>
-          <p>{{ offer.treatmentName }}, {{ offer.dentistName }}</p>
-        </div>
-        <div class="answer">
-          <p role="timer">
-            Yanıtlamak için <strong>{{ offer.clock }}</strong>
-          </p>
-          <div class="bar"><span [style.transform]="offer.scale"></span></div>
-          <div class="actions">
-            <button matButton="filled" [disabled]="busy()" (click)="answer(offer, 'accept')">
-              Kabul et
-            </button>
-            <button matButton [disabled]="busy()" (click)="answer(offer, 'decline')">Reddet</button>
-          </div>
+        <h2>
+          {{ offer.startsAt | clinic: 'day' }} {{ offer.startsAt | clinic: 'time' }} boşaldı. İster
+          misin?
+        </h2>
+        <p>{{ offer.treatmentName }}, {{ offer.dentistName }}</p>
+        <p role="timer">
+          Saat <strong>{{ offer.timeLeft }}</strong> daha sana ayrılı.
+        </p>
+        <div class="actions">
+          <button matButton="filled" [disabled]="busy()" (click)="answer(offer, 'accept')">
+            Kabul et
+          </button>
+          <button matButton="outlined" [disabled]="busy()" (click)="answer(offer, 'decline')">
+            İstemiyorum
+          </button>
         </div>
       </article>
     }
@@ -55,46 +53,23 @@ interface TimedOffer extends Offer {
   `,
   styles: `
     article {
-      display: grid;
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--surface);
-      border: 2px solid var(--wax);
+      padding: 1.1rem 1.25rem 1.25rem;
+      background: var(--wine);
+      color: #fff;
     }
-    .gap {
-      display: grid;
-      align-content: center;
-      gap: 0.25rem;
-      padding: 1.25rem;
-      background: var(--wax);
-      color: #4d0d1f;
+    h2 {
+      margin-bottom: 0.25rem;
+      font-size: 1.35rem;
     }
-    .when {
-      font: 700 1.5rem/1.2 var(--display);
-      letter-spacing: -0.02em;
-    }
-    .answer {
-      display: grid;
-      align-content: center;
-      gap: 0.75rem;
-      padding: 1.25rem;
-    }
-    .answer strong {
-      font-size: 1.25rem;
+    strong {
       font-variant-numeric: tabular-nums;
     }
-    .bar {
-      height: 8px;
-      border-radius: 4px;
-      overflow: hidden;
-      background: var(--wax-wash);
-    }
-    .bar span {
-      display: block;
-      height: 100%;
-      background: var(--wax-ink);
-      transform-origin: left;
-      transition: transform 1s linear;
+    .actions {
+      margin-top: 0.9rem;
+      --mat-button-filled-container-color: #fff;
+      --mat-button-filled-label-text-color: var(--wine);
+      --mat-button-outlined-label-text-color: #fff;
+      --mat-button-outlined-outline-color: #fff;
     }
     .announcement {
       position: absolute;
@@ -102,11 +77,6 @@ interface TimedOffer extends Offer {
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
-    }
-    @media (min-width: 48rem) {
-      article {
-        grid-template-columns: 1.3fr 1fr;
-      }
     }
   `,
 })
@@ -126,8 +96,10 @@ export class OffersPanel {
         return {
           ...offer,
           seconds,
-          clock: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
-          scale: `scaleX(${Math.min(1, seconds / offer.total)})`,
+          timeLeft:
+            seconds < 60
+              ? `${seconds} saniye`
+              : `${Math.floor(seconds / 60)} dakika ${seconds % 60} saniye`,
         };
       })
       .filter((offer) => offer.seconds > 0),
@@ -177,13 +149,11 @@ export class OffersPanel {
 
   private show(offers: Offer[]): void {
     const now = Date.now();
-    const known = new Map(this.offers().map((offer) => [offer.id, offer]));
     this.now.set(now);
     this.offers.set(
       offers.map((offer) => ({
         ...offer,
         deadline: now + offer.secondsLeft * 1000,
-        total: known.get(offer.id)?.total ?? Math.max(1, offer.secondsLeft),
       })),
     );
   }

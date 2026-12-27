@@ -38,13 +38,14 @@ export interface Bar {
     }
     caption {
       margin-bottom: 0.6rem;
-      font: 650 1.2rem/1.2 var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
       text-align: left;
     }
     th {
       width: 1%;
       padding: 0.25rem 0.9rem 0.25rem 0;
-      font-weight: 450;
+      font-weight: 400;
       text-align: left;
       white-space: nowrap;
     }
@@ -57,13 +58,12 @@ export interface Bar {
       gap: 0.5rem;
       /* Room for the value after the longest bar. */
       padding-right: 3rem;
-      border-left: 1px solid #a9b4d0;
+      border-left: 1px solid var(--line-strong);
     }
     .bar {
       flex: none;
       height: 16px;
-      border-radius: 0 4px 4px 0;
-      background: var(--blue);
+      background: #c08a99;
     }
     .value {
       margin-right: -3rem;

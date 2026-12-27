@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SessionService } from './core/session.service';
 
@@ -8,16 +7,20 @@ const patientLinks = [
   { path: '/randevularim', label: 'Randevularım' },
 ];
 const adminLinks = [
-  { path: '/yonetim', label: 'Yönetim' },
+  { path: '/yonetim/randevular', label: 'Randevular' },
+  { path: '/yonetim/hekimler', label: 'Hekimler' },
+  { path: '/yonetim/hizmetler', label: 'Hizmetler' },
+  { path: '/yonetim/saatler', label: 'Saatler' },
+  { path: '/yonetim/izinler', label: 'İzinler' },
   { path: '/raporlar', label: 'Raporlar' },
 ];
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     @if (session.current(); as user) {
-      <header>
+      <header class="app-header">
         <a class="brand" routerLink="/">backfill</a>
         <nav aria-label="Ana menü">
           @for (link of links(); track link.path) {
@@ -27,7 +30,7 @@ const adminLinks = [
           }
         </nav>
         <span class="user">{{ user.fullName }}</span>
-        <button matButton (click)="session.signOut()">Çıkış yap</button>
+        <button type="button" class="sign-out" (click)="session.signOut()">Çıkış yap</button>
       </header>
     }
     <main><router-outlet /></main>
@@ -37,37 +40,52 @@ const adminLinks = [
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0 1rem;
-      padding: 0.5rem 1rem;
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
+      gap: 0 1.5rem;
+      min-height: 3rem;
+      padding: 0 var(--side);
+      border-bottom: 1px solid var(--ink);
     }
     .brand {
-      font: 750 1.35rem/1 var(--display);
-      letter-spacing: -0.03em;
-      color: var(--blue);
+      padding: 0.6rem 0;
+      color: var(--ink);
+      font-size: 1.15rem;
+      font-weight: 700;
       text-decoration: none;
     }
     nav {
       display: flex;
-      gap: 0.25rem;
+      gap: 1.25rem;
       margin-right: auto;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
     nav a {
-      padding: 0.7rem 0.6rem;
-      color: var(--ink-soft);
-      font-weight: 550;
-      text-decoration: none;
+      padding: 0.7rem 0;
       border-bottom: 3px solid transparent;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    nav a:hover {
+      border-color: var(--line-strong);
     }
     nav a.active {
-      color: var(--ink);
-      border-color: var(--blue);
+      border-color: var(--ink);
+      font-weight: 700;
     }
     .user {
-      font-weight: 550;
+      color: var(--ink-soft);
     }
-    @media (max-width: 40rem) {
+    .sign-out {
+      padding: 0.6rem 0;
+      border: 0;
+      background: none;
+      color: var(--wine);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    @media (max-width: 56rem) {
       nav {
         order: 1;
         width: 100%;

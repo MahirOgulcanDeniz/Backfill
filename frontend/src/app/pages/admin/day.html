@@ -1,0 +1,107 @@
+<div class="page">
+  <div class="heading">
+    <div class="picker">
+      <h1>{{ date() + 'T12:00:00Z' | clinic: 'longDay' }}</h1>
+      <button matButton="outlined" (click)="move(-1)">Önceki</button>
+      <button matButton="outlined" (click)="showToday()">Bugün</button>
+      <button matButton="outlined" (click)="move(1)">Sonraki</button>
+    </div>
+    <p>Görünüm: <strong>Çizelge</strong>, <a routerLink="/yonetim/randevular/liste">Liste</a></p>
+  </div>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="board">
+    @if (day(); as day) {
+      <div class="dentists" role="group" aria-label="Hekim">
+        @for (column of day.columns; track column.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="column.id === dentistId()"
+            (click)="dentistId.set(column.id)"
+          >
+            {{ column.name }}
+          </button>
+        }
+      </div>
+      <div class="calendar" [style.--minutes]="day.end - day.start">
+        <div class="hours" aria-hidden="true">
+          @for (hour of day.hours; track hour) {
+            <span [style.--at]="hour * 60 - day.start"
+              >{{ hour < 10 ? '0' : '' }}{{ hour }}:00</span
+            >
+          }
+        </div>
+        @for (column of day.columns; track column.id) {
+          <section class="column" [class.picked]="column.id === dentistId()">
+            <h2>{{ column.name }}</h2>
+            <div class="track">
+              @for (span of column.closed; track span.start) {
+                <div
+                  class="closed"
+                  [style.--at]="span.start - day.start"
+                  [style.--length]="span.end - span.start"
+                >
+                  Kapalı
+                </div>
+              }
+              @for (block of column.blocks; track block.appointment.id) {
+                <button
+                  type="button"
+                  class="block {{ block.appointment.status }}"
+                  [class.short]="block.end - block.start < 30"
+                  [style.--at]="block.start - day.start"
+                  [style.--length]="block.end - block.start"
+                  (click)="open(block.appointment)"
+                >
+                  <strong>{{ block.appointment.patientName }}</strong>
+                  <span>{{ block.appointment.treatmentName }}</span>
+                  @if (block.appointment.status === 'HELD') {
+                    <span class="left">Yanıt için {{ timeLeft(block.appointment) }}</span>
+                  } @else if (block.appointment.status === 'NO_SHOW') {
+                    <span>Gelmedi</span>
+                  }
+                </button>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+
+    <aside>
+      <h2>Bu gün için bekleyenler</h2>
+      <ol class="rows">
+        @for (person of waiting(); track person.id) {
+          <li>
+            <strong>{{ person.patientName }}</strong>
+            <p class="soft">
+              {{ person.treatmentName }}, {{ person.dentistName ?? 'herhangi bir hekim' }}
+            </p>
+            @if (person.offeredSlot; as slot) {
+              <span class="status HELD">{{ slot | clinic: 'short' }} teklif edildi</span>
+            }
+          </li>
+        } @empty {
+          <li class="soft">Bekleyen yok.</li>
+        }
+      </ol>
+      <h2>İptal edilenler</h2>
+      <ul class="rows">
+        @for (appointment of cancelled(); track appointment.id) {
+          <li>
+            <strong>{{ appointment.patientName }}</strong>
+            <p class="soft">
+              {{ appointment.startsAt | clinic: 'time' }} {{ appointment.treatmentName }},
+              {{ appointment.dentistName }}
+            </p>
+          </li>
+        } @empty {
+          <li class="soft">İptal yok.</li>
+        }
+      </ul>
+    </aside>
+  </div>
+</div>

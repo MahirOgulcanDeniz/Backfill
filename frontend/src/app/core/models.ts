@@ -34,10 +34,27 @@ export interface Slot {
 
 export interface Appointment extends Slot {
   id: number;
+  dentistId: number;
   dentistName: string;
   patientName: string;
   treatmentName: string;
   status: AppointmentStatus;
+}
+
+export interface OpenHours {
+  dentistId: number;
+  dentistName: string;
+  ranges: Slot[];
+}
+
+export interface Waiting {
+  id: number;
+  patientName: string;
+  treatmentName: string;
+  dentistName: string | null;
+  heldAppointmentId: number | null;
+  offeredSlot: string | null;
+  secondsLeft: number | null;
 }
 
 export interface WorkingInterval {

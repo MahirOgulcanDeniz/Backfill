@@ -1,7 +1,7 @@
 .day {
   display: grid;
   gap: 0.75rem;
-  padding: 1rem;
+  padding: 0.9rem 0;
 
   & + & {
     border-top: 1px solid var(--line);
@@ -26,9 +26,8 @@
 }
 .warning {
   padding: 1rem 1.25rem;
-  border-radius: 10px;
-  background: var(--wax-wash);
-  color: var(--wax-ink);
+  border: 1px solid var(--alert);
+  border-radius: 3px;
 
   ul {
     margin: 0.5rem 0 0;

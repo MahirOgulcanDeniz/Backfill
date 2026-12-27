@@ -36,11 +36,11 @@ describe('OffersPanel', () => {
   const text = () => (fixture.nativeElement as HTMLElement).textContent;
 
   it('counts down and hides the offer once the time is up', () => {
-    expect(text()).toContain('1:30');
+    expect(text()).toContain('1 dakika 30 saniye');
 
     vi.advanceTimersByTime(5000);
     fixture.detectChanges();
-    expect(text()).toContain('1:25');
+    expect(text()).toContain('1 dakika 25 saniye');
 
     vi.advanceTimersByTime(85_000);
     fixture.detectChanges();

@@ -31,8 +31,7 @@
               }
             ],
             "styles": [
-              "@fontsource-variable/figtree/index.css",
-              "@fontsource-variable/bricolage-grotesque/index.css",
+              "@fontsource-variable/atkinson-hyperlegible-next/index.css",
               "src/styles.scss"
             ]
           },

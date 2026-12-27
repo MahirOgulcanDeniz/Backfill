@@ -12,19 +12,22 @@
   align-content: center;
   gap: 1rem;
   padding: 2.5rem clamp(1.25rem, 6vw, 5rem);
-  background: var(--blue);
-  color: #fff;
+  background: #fff;
+  border-bottom: 1px solid var(--ink);
+
+  @media (min-width: 56rem) {
+    border-bottom: 0;
+    border-right: 1px solid var(--ink);
+  }
 
   h1 {
-    max-width: 13ch;
-    font-size: clamp(2.2rem, 1.4rem + 3.6vw, 4.2rem);
-    font-weight: 750;
-    line-height: 1;
-    letter-spacing: -0.035em;
+    font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+    line-height: 1.15;
   }
 }
 .brand {
-  font: 700 1.2rem/1 var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 .lead {
   max-width: 36ch;
@@ -33,7 +36,7 @@
 
 .day {
   display: grid;
-  gap: 0.4rem;
+  gap: 2px;
   max-width: 30rem;
   margin: 1.25rem 0 0;
   padding: 0;
@@ -46,19 +49,16 @@
   }
   time {
     font-variant-numeric: tabular-nums;
-    opacity: 0.85;
+    color: var(--ink-soft);
   }
 }
 .block,
 .gap {
   display: block;
   padding: 0.7rem 0.9rem;
-  border-radius: 5px;
 }
 .block {
-  background: #fff;
-  color: var(--ink);
-  font-weight: 550;
+  background: var(--powder);
 }
 .slot {
   display: grid;
@@ -68,9 +68,8 @@
   }
 }
 .gap {
-  background: var(--wax);
-  color: #4d0d1f;
-  font-weight: 550;
+  background: var(--wine);
+  color: #fff;
   animation: gap 6s both;
 }
 .leaving {
@@ -78,7 +77,6 @@
   animation: leave 6s both;
 }
 .arriving {
-  background: var(--wax-wash);
   z-index: 2;
   animation: arrive 6s both;
 }
@@ -108,11 +106,11 @@
 @keyframes arrive {
   0%,
   72% {
-    clip-path: inset(0 100% 0 0 round 5px);
+    clip-path: inset(0 100% 0 0);
   }
   85%,
   100% {
-    clip-path: inset(0 0 0 0 round 5px);
+    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -126,7 +124,7 @@
   padding: 2.5rem clamp(1.25rem, 5vw, 4rem);
 
   h2 {
-    font-size: 1.6rem;
+    font-size: 1.35rem;
   }
 }
 form {
@@ -135,17 +133,18 @@ form {
   width: 100%;
 }
 .accounts {
-  display: grid;
-  gap: 0.6rem;
   width: 100%;
+  border-top: 1px solid var(--line-strong);
 }
 .account {
   display: grid;
-  gap: 0.1rem;
-  padding: 0.9rem 1.1rem;
-  border: 1.5px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  width: 100%;
+  padding: 0.8rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -157,8 +156,13 @@ form {
   span {
     color: var(--ink-soft);
   }
+  .enter {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    color: var(--wine);
+    text-decoration: underline;
+  }
   &:hover {
-    border-color: var(--blue);
-    background: var(--blue-wash);
+    background: var(--powder);
   }
 }

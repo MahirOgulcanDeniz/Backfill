@@ -26,11 +26,15 @@ export const routes: Routes = [
     path: 'yonetim',
     title: 'Yönetim | backfill',
     canActivate: [requireRole('ADMIN')],
-    loadComponent: () => import('./pages/admin/admin-shell').then((m) => m.AdminShell),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'randevular' },
       {
         path: 'randevular',
+        pathMatch: 'full',
+        loadComponent: () => import('./pages/admin/day').then((m) => m.AdminDay),
+      },
+      {
+        path: 'randevular/liste',
         loadComponent: () => import('./pages/admin/appointments').then((m) => m.AdminAppointments),
       },
       {

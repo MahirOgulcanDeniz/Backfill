@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { ClinicPipe, addDays, clinicToday, formatClinic } from '../../core/clinic-time';
 import { loadError } from '../../core/errors';
@@ -21,6 +22,7 @@ import { StatusLabel, statusNames } from '../../shared/status-label';
     MatButtonModule,
     MatFormFieldModule,
     MatSelectModule,
+    RouterLink,
     StatusLabel,
   ],
   templateUrl: './appointments.html',
