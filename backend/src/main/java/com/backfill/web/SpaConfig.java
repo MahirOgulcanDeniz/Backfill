@@ -25,6 +25,9 @@ class SpaConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/**")
                 .addResourceLocations(STATIC)
                 .setCacheControl(CacheControl.noCache())
+                // Files in the jar all carry the same fixed date, so browsers would be told that
+                // index.html has not changed and stay on the old build after a deploy.
+                .setUseLastModified(false)
                 .resourceChain(true)
                 .addResolver(new IndexFallbackResolver());
     }
