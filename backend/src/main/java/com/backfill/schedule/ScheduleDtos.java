@@ -45,6 +45,12 @@ public final class ScheduleDtos {
     public record WorkingHoursResponse(List<IntervalDto> intervals, List<AppointmentResponse> affectedAppointments) {
     }
 
+    public record OpenRange(Instant startsAt, Instant endsAt) {
+    }
+
+    public record OpenHoursResponse(Long dentistId, String dentistName, List<OpenRange> ranges) {
+    }
+
     public record TimeOffRequest(@NotNull Instant startsAt, @NotNull Instant endsAt, @Size(max = 200) String reason) {
 
         @AssertTrue(message = "must be before endsAt")

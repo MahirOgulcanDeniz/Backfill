@@ -111,6 +111,10 @@ public class Offer {
         return appointment;
     }
 
+    public WaitlistEntry getWaitlistEntry() {
+        return waitlistEntry;
+    }
+
     public Instant getExpiresAt() {
         return expiresAt;
     }

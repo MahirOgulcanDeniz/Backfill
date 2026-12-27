@@ -9,6 +9,8 @@ import com.backfill.common.ClinicTime;
 import com.backfill.common.ErrorCode;
 import com.backfill.common.TimeRange;
 import com.backfill.schedule.ScheduleDtos.IntervalDto;
+import com.backfill.schedule.ScheduleDtos.OpenHoursResponse;
+import com.backfill.schedule.ScheduleDtos.OpenRange;
 import com.backfill.schedule.ScheduleDtos.TimeOffRequest;
 import com.backfill.schedule.ScheduleDtos.TimeOffResponse;
 import com.backfill.schedule.ScheduleDtos.WorkingHoursRequest;
@@ -16,6 +18,7 @@ import com.backfill.schedule.ScheduleDtos.WorkingHoursResponse;
 import com.backfill.waitlist.OfferService;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -60,6 +63,16 @@ public class ScheduleService {
                 .map(i -> new WorkingInterval(dentistId, i.dayOfWeek(), i.startTime(), i.endTime()))
                 .toList());
         return describe(dentistId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OpenHoursResponse> openHours(LocalDate date) {
+        return dentists.findByActiveTrueOrderByFullName().stream()
+                .map(dentist -> new OpenHoursResponse(dentist.getId(), dentist.getFullName(),
+                        calendar.openRanges(dentist.getId(), date, date).stream()
+                                .map(range -> new OpenRange(range.start(), range.end()))
+                                .toList()))
+                .toList();
     }
 
     @Transactional(readOnly = true)

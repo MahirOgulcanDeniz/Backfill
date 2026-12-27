@@ -11,10 +11,14 @@ import com.backfill.user.User;
 import com.backfill.user.UserRepository;
 import com.backfill.waitlist.WaitlistDtos.EntryResponse;
 import com.backfill.waitlist.WaitlistDtos.JoinRequest;
+import com.backfill.waitlist.WaitlistDtos.WaitingResponse;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +50,17 @@ public class WaitlistService {
     @Transactional(readOnly = true)
     public List<EntryResponse> activeEntriesOf(Long patientId) {
         return entries.findActive(patientId, today()).stream().map(EntryResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<WaitingResponse> waitingFor(LocalDate date) {
+        ClinicTime.days(date, date); // rejects absurd dates
+        Instant now = clock.instant();
+        Map<Long, Offer> offerOfEntry = offers.findAllOpen(now).stream()
+                .collect(Collectors.toMap(offer -> offer.getWaitlistEntry().getId(), offer -> offer));
+        return entries.findWaiting(date).stream()
+                .map(entry -> WaitingResponse.from(entry, offerOfEntry.get(entry.getId()), now))
+                .toList();
     }
 
     public EntryResponse join(Long patientId, JoinRequest request) {

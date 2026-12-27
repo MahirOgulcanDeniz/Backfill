@@ -8,6 +8,7 @@ import com.backfill.catalog.Dentist;
 import com.backfill.catalog.Treatment;
 import com.backfill.common.ErrorCode;
 import com.backfill.schedule.ScheduleDtos.IntervalDto;
+import com.backfill.schedule.ScheduleDtos.OpenRange;
 import com.backfill.schedule.ScheduleDtos.TimeOffRequest;
 import com.backfill.schedule.ScheduleDtos.WorkingHoursRequest;
 import com.backfill.support.IntegrationTest;
@@ -79,6 +80,20 @@ class ScheduleServiceTest extends IntegrationTest {
                 new TimeOffRequest(at(MONDAY, "13:00"), Instant.MAX, null)));
         assertFailsWith(ErrorCode.VALIDATION_FAILED, () -> bookings.search(LocalDate.MAX, LocalDate.MAX, null, null));
         assertFailsWith(ErrorCode.VALIDATION_FAILED, () -> bookings.search(LocalDate.MIN, LocalDate.MIN, null, null));
+    }
+
+    @Test
+    void openHoursLeaveOutTimeOffAndInactiveDentists() {
+        data.dentist("Dr. B", checkup);
+        jdbc.update("update dentist set active = false where full_name = 'Dr. B'");
+        schedule.addTimeOff(dentist.getId(), new TimeOffRequest(at(MONDAY, "15:00"), at(MONDAY, "17:00"), null));
+
+        assertThat(schedule.openHours(MONDAY)).singleElement().satisfies(day -> {
+            assertThat(day.dentistName()).isEqualTo("Dr. A");
+            assertThat(day.ranges()).containsExactly(
+                    new OpenRange(at(MONDAY, "09:00"), at(MONDAY, "12:00")),
+                    new OpenRange(at(MONDAY, "13:00"), at(MONDAY, "15:00")));
+        });
     }
 
     @Test

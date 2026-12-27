@@ -42,6 +42,7 @@ class AccessControlTest extends IntegrationTest {
     @Test
     void patientsCannotUseAdminEndpoints() throws Exception {
         String[] reads = {"/api/admin/dentists", "/api/admin/treatments",
+                "/api/admin/open-hours?date=2030-01-07", "/api/admin/waitlist?date=2030-01-07",
                 "/api/admin/appointments?from=2030-01-07&to=2030-01-07"};
         for (String url : reads) {
             mvc.perform(get(url).with(tokens.as(ayse)))

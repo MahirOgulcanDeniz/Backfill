@@ -15,6 +15,7 @@ import com.backfill.user.User;
 import com.backfill.waitlist.WaitlistDtos.EntryResponse;
 import com.backfill.waitlist.WaitlistDtos.JoinRequest;
 import com.backfill.waitlist.WaitlistDtos.OfferResponse;
+import com.backfill.waitlist.WaitlistDtos.WaitingResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -240,6 +241,21 @@ class WaitlistTest extends IntegrationTest {
         join(can, filling);
 
         assertFailsWith(ErrorCode.ALREADY_ON_WAITLIST, () -> join(can, filling));
+    }
+
+    @Test
+    void adminSeesTheQueueOfADayWithTheOpenOffer() {
+        join(can, filling);
+        join(zeynep, filling);
+        cancel();
+
+        List<WaitingResponse> queue = waitlist.waitingFor(MONDAY);
+
+        assertThat(queue).extracting(WaitingResponse::patientName).containsExactly("can", "zeynep");
+        assertThat(queue.getFirst().offeredSlot()).isEqualTo(TWO_PM);
+        assertThat(queue.getFirst().secondsLeft()).isEqualTo(OFFER_TTL.toSeconds());
+        assertThat(queue.getLast().heldAppointmentId()).isNull();
+        assertThat(waitlist.waitingFor(MONDAY.plusDays(1))).isEmpty();
     }
 
     @Test

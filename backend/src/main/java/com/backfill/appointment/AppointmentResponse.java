@@ -4,6 +4,7 @@ import java.time.Instant;
 
 public record AppointmentResponse(
         Long id,
+        Long dentistId,
         String dentistName,
         String patientName,
         String treatmentName,
@@ -14,6 +15,7 @@ public record AppointmentResponse(
     public static AppointmentResponse from(Appointment appointment) {
         return new AppointmentResponse(
                 appointment.getId(),
+                appointment.getDentist().getId(),
                 appointment.getDentist().getFullName(),
                 appointment.getPatient().getFullName(),
                 appointment.getTreatment().getName(),
