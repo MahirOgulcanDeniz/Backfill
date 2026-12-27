@@ -22,10 +22,7 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Figures for a range of clinic dates. Working hours have no history, so past occupancy is measured
- * against the current ones. Inactive dentists are left out of occupancy because they offer no capacity.
- */
+// Working hours have no history: past occupancy is measured against the current ones.
 @Service
 @Transactional(readOnly = true)
 class ReportService {
@@ -79,7 +76,7 @@ class ReportService {
                 .toList();
     }
 
-    /** Covers every hour between the first and the last used one, so quiet hours show up as zero. */
+    // Quiet hours in between show up as zero.
     private static List<HourCount> countByHour(List<ReportRow> kept) {
         TreeMap<Integer, Long> counts = countBy(kept, row -> row.startsAt().atZone(ClinicTime.ZONE).getHour());
         if (counts.isEmpty()) {

@@ -7,7 +7,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
-/** Half-open range: the start is included, the end is not. */
+// start inclusive, end exclusive
 public record TimeRange(Instant start, Instant end) {
 
     public TimeRange {
@@ -32,7 +32,6 @@ public record TimeRange(Instant start, Instant end) {
         return Duration.between(start, end).toMinutes();
     }
 
-    /** Sorts the ranges and joins those that overlap or touch. */
     public static List<TimeRange> merge(Collection<TimeRange> ranges) {
         List<TimeRange> merged = new ArrayList<>();
         for (TimeRange next : ranges.stream().sorted(Comparator.comparing(TimeRange::start)).toList()) {
@@ -46,7 +45,6 @@ public record TimeRange(Instant start, Instant end) {
         return merged;
     }
 
-    /** What is left of {@code from} after cutting out {@code cuts}. */
     public static List<TimeRange> subtract(Collection<TimeRange> from, Collection<TimeRange> cuts) {
         List<TimeRange> mergedCuts = merge(cuts);
         List<TimeRange> result = new ArrayList<>();

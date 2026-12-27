@@ -33,7 +33,7 @@ public class WaitlistEntry {
     @ManyToOne(fetch = FetchType.LAZY)
     private Treatment treatment;
 
-    /** Null means any dentist. */
+    // null: any dentist
     @ManyToOne(fetch = FetchType.LAZY)
     private Dentist dentist;
 

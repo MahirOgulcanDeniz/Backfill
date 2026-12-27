@@ -17,10 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Restores the sample data once an hour. The free host may put the application to sleep,
- * so the age of the data is checked at startup and every minute.
- */
+// The free host may be asleep at any fixed hour, so check the age of the data instead.
 @Component
 @ConditionalOnProperty("backfill.demo-mode")
 public class DemoResetJob {
@@ -40,7 +37,7 @@ public class DemoResetJob {
         this.clock = clock;
     }
 
-    /** The demo deletes all data and lets anyone in as admin, so it must never run on a real database. */
+    // A reset deletes everything and the demo lets anyone in as admin.
     @PostConstruct
     void refuseRealData() {
         Integer realUsers = jdbc.queryForObject(
@@ -62,8 +59,7 @@ public class DemoResetJob {
     }
 
     private void reset() {
-        // Shorter than PostgreSQL's deadlock_timeout (1 s): if a request is in the way,
-        // the reset is what gives up, not the request.
+        // Below PostgreSQL's deadlock_timeout (1s), so on a conflict the reset fails and not the request.
         jdbc.execute("SET LOCAL lock_timeout = '500ms'");
         Instant now = clock.instant();
         Timestamp lastReset = jdbc.queryForObject(

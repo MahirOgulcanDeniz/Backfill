@@ -52,7 +52,7 @@ export class WaitlistDialog {
   protected readonly today = clinicToday();
   protected readonly from = signal(this.data.date);
   protected readonly to = signal(addDays(this.data.date, 7));
-  /** 0 stands for "any dentist"; a null option would leave the field looking empty. */
+  // 0 = any dentist; with null the field would look empty
   protected readonly dentistId = signal(0);
   protected readonly busy = signal(false);
   protected readonly error = signal('');

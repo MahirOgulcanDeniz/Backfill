@@ -10,7 +10,6 @@ public final class WaitlistDtos {
     private WaitlistDtos() {
     }
 
-    /** {@code dentistId} is optional; without it any dentist will do. */
     public record JoinRequest(
             @NotNull Long treatmentId, Long dentistId, @NotNull LocalDate dateFrom, @NotNull LocalDate dateTo) {
     }
@@ -25,7 +24,7 @@ public final class WaitlistDtos {
         }
     }
 
-    /** {@code secondsLeft} lets the countdown work even when the browser's clock is wrong. */
+    // secondsLeft, because the browser's clock may be wrong
     public record OfferResponse(Long id, String treatmentName, String dentistName, Instant startsAt, Instant endsAt,
             long secondsLeft) {
 

@@ -2,7 +2,6 @@ package com.backfill.demo;
 
 import com.backfill.user.Role;
 
-/** The accounts visitors can enter with one click. They have no usable password. */
 public enum DemoAccount {
     ADMIN("admin@demo.invalid", "Demo Yönetici", Role.ADMIN),
     AYSE("ayse@demo.invalid", "Ayşe Yılmaz", Role.PATIENT),

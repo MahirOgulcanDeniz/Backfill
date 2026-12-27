@@ -19,12 +19,11 @@ import { Notifier } from '../core/notifier';
 const POLL_INTERVAL_MS = 10_000;
 
 interface TimedOffer extends Offer {
-  /** On the browser's clock, derived from the seconds the server reported. */
+  // in browser time, computed from secondsLeft
   deadline: number;
   total: number;
 }
 
-/** Polls for offers and counts down the time left to answer. */
 @Component({
   selector: 'app-offers',
   imports: [ClinicPipe, MatButtonModule],
@@ -118,7 +117,6 @@ export class OffersPanel {
   private readonly offers = signal<TimedOffer[]>([]);
   private readonly now = signal(Date.now());
 
-  /** An offer was accepted or declined, so appointments and waitlist may have changed. */
   readonly answered = output<void>();
   protected readonly busy = signal(false);
   protected readonly open = computed(() =>
@@ -137,7 +135,7 @@ export class OffersPanel {
 
   constructor() {
     const poll = timer(0, POLL_INTERVAL_MS).pipe(
-      // A failed poll is not worth a message; the next one is only seconds away.
+      // No message for a failed poll, the next one is seconds away.
       exhaustMap(() => this.http.get<Offer[]>('/api/offers').pipe(catchError(() => EMPTY))),
     );
     this.refresh

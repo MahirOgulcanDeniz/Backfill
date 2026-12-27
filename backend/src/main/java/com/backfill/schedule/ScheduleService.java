@@ -51,7 +51,7 @@ public class ScheduleService {
         return describe(dentistId);
     }
 
-    /** Replaces the whole week. Existing appointments stay; the response lists those now outside the hours. */
+    // Appointments are kept; the response lists those now outside the hours.
     public WorkingHoursResponse replaceWorkingHours(Long dentistId, WorkingHoursRequest request) {
         lockDentist(dentistId);
         rejectOverlaps(request.intervals());

@@ -8,10 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface WaitlistEntryRepository extends JpaRepository<WaitlistEntry, Long> {
 
-    /**
-     * People who want this dentist and date, in queue order. Leaves out the patient who
-     * cancelled and everyone who already had an offer for the same gap.
-     */
+    // In queue order, without the person who cancelled and those already asked about this gap.
     @Query("""
             select e from WaitlistEntry e join fetch e.treatment join fetch e.patient
             where e.status = WAITING

@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 
-/** Serves the Angular build. Unknown paths return index.html so client-side routes survive a refresh. */
+// Unknown paths return index.html, so Angular routes survive a refresh.
 @Configuration
 class SpaConfig implements WebMvcConfigurer {
 
@@ -18,15 +18,14 @@ class SpaConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // These file names contain a content hash, so they can be cached for good.
+        // content hash in the name
         registry.addResourceHandler("/*.js", "/*.css", "/media/**")
                 .addResourceLocations(STATIC, STATIC + "media/")
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
         registry.addResourceHandler("/**")
                 .addResourceLocations(STATIC)
                 .setCacheControl(CacheControl.noCache())
-                // Files in the jar all carry the same fixed date, so browsers would be told that
-                // index.html has not changed and stay on the old build after a deploy.
+                // Files in the jar have a fixed date, so browsers would keep an old index.html.
                 .setUseLastModified(false)
                 .resourceChain(true)
                 .addResolver(new IndexFallbackResolver());

@@ -28,7 +28,6 @@ export function errorCode(error: unknown): string | undefined {
   return error instanceof HttpErrorResponse ? error.error?.code : undefined;
 }
 
-/** The message for the first resource that failed to load, or an empty string. */
 export function loadError(...resources: { error: () => unknown }[]): string {
   const failed = resources.find((resource) => resource.error());
   return failed ? errorMessage(failed.error()) : '';

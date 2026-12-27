@@ -22,7 +22,7 @@ public class OfferExpiryJob {
         this.clock = clock;
     }
 
-    /** Each offer gets its own transaction, so one failure does not hold up the rest. */
+    // One transaction per offer, so one failure does not hold up the rest.
     @Scheduled(initialDelay = 30, fixedDelay = 30, timeUnit = TimeUnit.SECONDS)
     public void expireDueOffers() {
         for (Long offerId : offers.findDueIds(clock.instant())) {

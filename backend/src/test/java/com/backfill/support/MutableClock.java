@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
-/** A clock tests can move, so nothing ever has to sleep. */
 public class MutableClock extends Clock {
 
     private volatile Instant now;

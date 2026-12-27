@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
-    /** Looks up the row to lock without loading the appointment, which could be stale once the lock is held. */
+    // Selects only the id: an entity loaded before the dentist is locked could be stale.
     @Query("select a.dentist.id from Appointment a where a.id = :id")
     Optional<Long> findDentistId(Long id);
 
@@ -52,7 +52,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
               and a.startsAt = :startsAt and a.status = BOOKED""")
     Optional<Appointment> findSameBooking(Long patientId, Long dentistId, Long treatmentId, Instant startsAt);
 
-    /** HELD and RELEASED rows belong to offers and are shown there instead. */
+    // HELD and RELEASED belong to offers and are listed there.
     @Query("""
             select a from Appointment a
             join fetch a.dentist join fetch a.patient join fetch a.treatment

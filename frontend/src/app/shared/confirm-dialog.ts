@@ -25,7 +25,6 @@ class ConfirmDialog {
   protected readonly data = inject<ConfirmData>(MAT_DIALOG_DATA);
 }
 
-/** Emits once if the person confirms, and completes silently otherwise. */
 export function confirm(dialog: MatDialog, data: ConfirmData): Observable<true> {
   return dialog
     .open<ConfirmDialog, ConfirmData, true>(ConfirmDialog, { data, maxWidth: '26rem' })

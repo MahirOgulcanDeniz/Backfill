@@ -61,7 +61,6 @@ public class Appointment {
         return new Appointment(dentist, patient, treatment, startsAt, AppointmentStatus.BOOKED, now);
     }
 
-    /** Reserves a slot for someone on the waitlist while their offer is open. */
     public static Appointment held(
             Dentist dentist, User patient, Treatment treatment, Instant startsAt, Instant now) {
         return new Appointment(dentist, patient, treatment, startsAt, AppointmentStatus.HELD, now);

@@ -9,7 +9,7 @@ public class ApiException extends RuntimeException {
         this.code = code;
     }
 
-    /** Also used for records owned by someone else, so their existence is not revealed. */
+    // 404 is also the answer for records that belong to someone else.
     public static ApiException notFound(String what) {
         return new ApiException(ErrorCode.NOT_FOUND, what + " not found");
     }

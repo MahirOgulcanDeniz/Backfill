@@ -52,7 +52,7 @@ public class TestData {
         return treatments.save(new Treatment(name, minutes, true));
     }
 
-    /** Works every day 09:00-12:00 and 13:00-17:00. */
+    // every day 09:00-12:00 and 13:00-17:00
     public Dentist dentist(String name, Treatment... offered) {
         Dentist dentist = dentists.save(new Dentist(name, true, List.of(offered)));
         for (DayOfWeek day : DayOfWeek.values()) {

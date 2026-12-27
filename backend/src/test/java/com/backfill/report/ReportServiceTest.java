@@ -25,7 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** The test dentist works 420 minutes a day (09:00-12:00 and 13:00-17:00). */
+// The test dentist works 420 minutes a day (09:00-12:00 and 13:00-17:00).
 class ReportServiceTest extends IntegrationTest {
 
     private static final LocalDate TUESDAY = MONDAY.plusDays(1);

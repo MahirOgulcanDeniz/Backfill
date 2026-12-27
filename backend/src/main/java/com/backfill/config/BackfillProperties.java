@@ -10,13 +10,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * @param offerTtl      how long a waitlist offer stays open
- * @param minOfferLead  a freed slot starting sooner than this is not offered but opened to everyone
- * @param demoMode      enables one-click sign-in and sample data, and disables registration
- * @param adminEmail    creates the first administrator at startup when set together with the password
- * @param adminPassword see {@code adminEmail}
- */
 @Validated
 @ConfigurationProperties("backfill")
 public record BackfillProperties(
@@ -28,7 +21,7 @@ public record BackfillProperties(
         @Email String adminEmail,
         String adminPassword) {
 
-    /** The same rules as in the registration form, otherwise the account could not sign in. */
+    // same rules as the registration form
     @AssertTrue(message = "ADMIN_PASSWORD must have at least 8 characters and at most 72 bytes")
     boolean isAdminPasswordValid() {
         return !StringUtils.hasText(adminEmail) || (adminPassword != null && adminPassword.length() >= 8

@@ -134,7 +134,7 @@ class WaitlistTest extends IntegrationTest {
         assertThat(offers.openOffersOf(can.getId())).hasSize(1);
 
         clock.advance(Duration.ofSeconds(1));
-        // The job has not run yet, but the offer can no longer be accepted.
+        // too late, even though the job has not run
         assertFailsWith(ErrorCode.OFFER_EXPIRED, () -> offers.accept(can.getId(), offerId));
 
         expiryJob.expireDueOffers();
@@ -287,7 +287,7 @@ class WaitlistTest extends IntegrationTest {
         assertFailsWith(ErrorCode.NOT_FOUND, () -> waitlist.leave(zeynep.getId(), entry.id()));
     }
 
-    /** The clock crosses the deadline while an accept and the expiry job run, so either may win. */
+    // The deadline passes while both run, so either may win.
     @RepeatedTest(20)
     void acceptAndExpiryNeverBothSucceed() throws Exception {
         join(can, filling);
@@ -322,7 +322,7 @@ class WaitlistTest extends IntegrationTest {
         assertThat(isPubliclyFree()).isEqualTo(results.get(1).get());
     }
 
-    /** Two dentists free a slot at the same moment while the same two people wait for either. */
+    // Two dentists free a slot at once while the same two people wait.
     @RepeatedTest(5)
     void simultaneousCancellationsReachDifferentPeople() throws Exception {
         Dentist second = data.dentist("Dr. B", filling);
@@ -341,7 +341,7 @@ class WaitlistTest extends IntegrationTest {
         assertThat(offers.openOffersOf(zeynep.getId())).hasSize(1);
     }
 
-    /** The two queues list the same two busy people in opposite order, so each refill checks both. */
+    // Both queues list the same two busy people, in opposite order.
     @RepeatedTest(20)
     void simultaneousCancellationsDoNotDeadlockOnTheSamePeople() throws Exception {
         Treatment cleaning = data.treatment("Cleaning", 60);

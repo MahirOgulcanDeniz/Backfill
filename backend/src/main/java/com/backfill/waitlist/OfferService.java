@@ -11,10 +11,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Answers to offers. Accepting, declining and expiring all lock the dentist row before reading the
- * offer, so when they race the first one wins and the others see the new status.
- */
+// Accept, decline and expiry all lock the dentist before reading the offer, so only one of them wins.
 @Service
 @Transactional
 public class OfferService {
@@ -47,7 +44,6 @@ public class OfferService {
         refiller.offerToNext(offer.getSource());
     }
 
-    /** Skips offers that were answered in the meantime. */
     public void expireIfDue(Long offerId) {
         Offer offer = lockAndLoad(offerId, offers.findDentistId(offerId));
         if (offer.isPending() && offer.isDue(clock.instant())) {
@@ -56,7 +52,7 @@ public class OfferService {
         }
     }
 
-    /** Called with the dentist already locked and the time off saved, so only what is still open is offered again. */
+    // The caller holds the dentist lock and has saved the time off.
     public void withdrawDuring(Long dentistId, TimeRange timeOff) {
         for (Offer offer : offers.findPendingDuring(dentistId, timeOff.start(), timeOff.end())) {
             offer.expire();

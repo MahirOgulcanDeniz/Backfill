@@ -15,7 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-/** Registration only creates patients, so the first administrator comes from the environment. */
+// Registration only creates patients.
 @Component
 class AdminBootstrap implements ApplicationRunner {
 

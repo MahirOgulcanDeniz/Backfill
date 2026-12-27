@@ -48,7 +48,7 @@ export class BookingPage {
     { defaultValue: [] },
   );
 
-  /** Keeps the chosen dentist when the new treatment is also theirs, else picks the first. */
+  // Keep the chosen dentist if they also offer the new treatment.
   protected readonly dentistId = linkedSignal<DentistSummary[], number | null>({
     source: () => (this.dentists.hasValue() ? this.dentists.value() : []),
     computation: (dentists, previous) =>
@@ -73,7 +73,6 @@ export class BookingPage {
     ].filter((part) => part.slots.length > 0);
   });
 
-  /** Falls back to nothing whenever the list of slots changes. */
   protected readonly selected = linkedSignal<Slot[], Slot | null>({
     source: () => (this.slots.hasValue() ? this.slots.value() : []),
     computation: () => null,

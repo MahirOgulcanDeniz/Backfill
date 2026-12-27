@@ -21,10 +21,7 @@ public interface DentistRepository extends JpaRepository<Dentist, Long> {
             order by d.fullName""")
     List<Dentist> findActiveOffering(Long treatmentId);
 
-    /**
-     * Every change to a dentist's calendar takes this lock first, so bookings,
-     * cancellations, offers and schedule edits for one dentist run one at a time.
-     */
+    // Everything that changes a dentist's calendar takes this lock first.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from Dentist d where d.id = :id")
     Optional<Dentist> findByIdForUpdate(Long id);

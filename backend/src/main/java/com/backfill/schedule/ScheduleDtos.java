@@ -42,7 +42,6 @@ public final class ScheduleDtos {
     public record WorkingHoursRequest(@NotNull @Size(max = 50) List<@NotNull @Valid IntervalDto> intervals) {
     }
 
-    /** {@code affectedAppointments} are kept although they now fall outside the working hours. */
     public record WorkingHoursResponse(List<IntervalDto> intervals, List<AppointmentResponse> affectedAppointments) {
     }
 

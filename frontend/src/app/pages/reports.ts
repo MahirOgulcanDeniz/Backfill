@@ -14,7 +14,7 @@ import { DateField } from '../shared/date-field';
 })
 export class ReportsPage {
   protected readonly from = signal(addDays(clinicToday(), -30));
-  /** Includes the coming week, so an appointment recovered just now is already counted. */
+  // Includes the coming week, where newly recovered appointments are.
   protected readonly to = signal(addDays(clinicToday(), 7));
 
   protected readonly report = httpResource<Report>(() =>
@@ -70,7 +70,6 @@ function percent(rate: number | null): string {
     : rate.toLocaleString('tr-TR', { style: 'percent', maximumFractionDigits: 0 });
 }
 
-/** All labels that share the top value, or nothing when there are no appointments. */
 function busiest(bars: Bar[]): string {
   const top = Math.max(0, ...bars.map((bar) => bar.value));
   return bars

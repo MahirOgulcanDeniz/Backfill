@@ -3,7 +3,6 @@ package com.backfill.report;
 import java.time.DayOfWeek;
 import java.util.List;
 
-/** Rates are between 0 and 1, and null when there is nothing to divide by. */
 public record ReportResponse(
         Occupancy occupancy,
         List<DentistOccupancy> dentists,
@@ -27,7 +26,6 @@ public record ReportResponse(
     public record DayCount(DayOfWeek day, long appointments) {
     }
 
-    /** Appointments that start within the hour. */
     public record HourCount(int hour, long appointments) {
     }
 

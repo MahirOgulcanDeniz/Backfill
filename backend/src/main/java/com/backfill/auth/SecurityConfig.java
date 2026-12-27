@@ -47,7 +47,7 @@ class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         String patient = Role.PATIENT.name();
         return http
-                // Tokens travel in the Authorization header, never in cookies, so CSRF does not apply.
+                // No cookies, so no CSRF.
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)))
@@ -57,7 +57,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/treatments", "/api/dentists", "/api/availability")
                         .authenticated()
                         .requestMatchers("/api/**").hasRole(patient)
-                        // Everything else is the public Angular app, the API docs and the health check.
+                        // Angular app, API docs, health check
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter()))

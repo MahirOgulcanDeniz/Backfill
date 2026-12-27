@@ -15,7 +15,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,7 +61,7 @@ public class WaitlistService {
             throw new ApiException(ErrorCode.TREATMENT_NOT_OFFERED, "The dentist does not offer this treatment");
         }
 
-        // Locking the patient makes a double click see the entry created by the first one.
+        // A double click has to see the entry created by the first one.
         User patient = users.findByIdForUpdate(patientId).orElseThrow(() -> ApiException.notFound("Patient"));
         List<WaitlistEntry> active = entries.findActive(patientId, today());
         if (active.stream().anyMatch(entry -> isSameWish(entry, request))) {
@@ -75,17 +74,17 @@ public class WaitlistService {
                 patient, treatment, dentist, request.dateFrom(), request.dateTo(), clock.instant())));
     }
 
-    /** Leaving while an offer is open also declines it, so the slot moves on at once. */
+    // An open offer is declined, so the slot moves on.
     public void leave(Long patientId, Long entryId) {
-        Optional<Long> pendingOffer = entries.findByIdAndPatientId(entryId, patientId).isEmpty()
-                ? Optional.empty() : offers.findPendingIdOfEntry(entryId);
-        pendingOffer.ifPresent(offerId -> offerService.decline(patientId, offerId));
+        WaitlistEntry entry = entries.findByIdAndPatientId(entryId, patientId)
+                .orElseThrow(() -> ApiException.notFound("Waitlist entry"));
+        offers.findPendingIdOfEntry(entryId).ifPresent(offerId -> offerService.decline(patientId, offerId));
 
         users.findByIdForUpdate(patientId);
-        WaitlistEntry entry = entries.findByIdAndPatientId(entryId, patientId)
-                .filter(e -> entries.isWaiting(e.getId()))
-                .orElseThrow(() -> ApiException.notFound("Waitlist entry"));
-        // An offer may have arrived before the lock. Declining it here would lock the dentist after the patient.
+        if (!entries.isWaiting(entryId)) {
+            throw ApiException.notFound("Waitlist entry");
+        }
+        // Too late to decline it here: the dentist has to be locked before the patient.
         if (offers.findPendingIdOfEntry(entryId).isPresent()) {
             throw new ApiException(ErrorCode.CONFLICT, "An offer has just arrived for this entry");
         }

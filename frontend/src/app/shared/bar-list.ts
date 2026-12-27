@@ -3,11 +3,10 @@ import { Component, computed, input } from '@angular/core';
 export interface Bar {
   label: string;
   value: number;
-  /** The value as shown next to the bar. */
   text: string;
 }
 
-/** A small horizontal bar chart. It is a real table, so every value can be read without the bars. */
+// A table, so screen readers get the values.
 @Component({
   selector: 'app-bar-list',
   template: `
@@ -76,7 +75,6 @@ export interface Bar {
 export class BarList {
   readonly caption = input.required<string>();
   readonly bars = input.required<Bar[]>();
-  /** The value of a full-width bar; by default the largest one. */
   readonly max = input<number>();
 
   protected readonly scale = computed(

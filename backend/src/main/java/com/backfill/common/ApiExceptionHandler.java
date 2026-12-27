@@ -28,7 +28,6 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(ex.code(), ex.getMessage());
     }
 
-    /** Services check these rules first; the database constraints catch whatever slips through. */
     @ExceptionHandler
     ResponseEntity<ProblemDetail> handleConstraint(DataIntegrityViolationException ex) {
         String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
@@ -57,23 +56,22 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         List<FieldProblem> errors = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new FieldProblem(error.getField(), error.getDefaultMessage()))
                 .toList();
-        ProblemDetail problem = Problems.of(ErrorCode.VALIDATION_FAILED, "Some fields are invalid");
+        ProblemDetail problem = problem(ErrorCode.VALIDATION_FAILED, "Some fields are invalid");
         problem.setProperty("errors", errors);
         return handleExceptionInternal(ex, problem, headers, status, request);
     }
 
-    /** Jackson wraps the error thrown when a body is too large. */
+    // RequestSizeFilter throws while Jackson is reading, so the exception arrives wrapped.
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         if (ex.getMostSpecificCause() instanceof ApiException cause) {
-            ProblemDetail problem = Problems.of(cause.code(), cause.getMessage());
+            ProblemDetail problem = problem(cause.code(), cause.getMessage());
             return handleExceptionInternal(ex, problem, headers, cause.code().status(), request);
         }
         return super.handleHttpMessageNotReadable(ex, headers, status, request);
     }
 
-    /** Gives errors raised by Spring MVC itself a code as well. */
     @Override
     protected ResponseEntity<Object> createResponseEntity(
             Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -93,6 +91,12 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private static ResponseEntity<ProblemDetail> respond(ErrorCode code, String detail) {
-        return ResponseEntity.status(code.status()).body(Problems.of(code, detail));
+        return ResponseEntity.status(code.status()).body(problem(code, detail));
+    }
+
+    private static ProblemDetail problem(ErrorCode code, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
+        problem.setProperty("code", code.name());
+        return problem;
     }
 }

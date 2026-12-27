@@ -21,11 +21,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Creates and cancels appointments. Two things keep a slot from being sold twice:
- * the dentist row is locked before the calendar is read, and exclusion constraints
- * in the database reject overlapping active rows whatever the code does.
- */
+// The dentist row is locked before the calendar is read. If that ever fails,
+// the exclusion constraints in V1 still reject overlapping rows.
 @Service
 @Transactional
 public class BookingService {
@@ -54,7 +51,7 @@ public class BookingService {
         this.clock = clock;
     }
 
-    /** Repeating an identical request (a double click) returns the existing appointment. */
+    // A repeated request (double click) returns the existing appointment.
     public BookingResult book(Long patientId, BookingRequest request) {
         requireBookableDate(request.startsAt());
         Dentist dentist = dentists.findByIdForUpdate(request.dentistId())
@@ -109,7 +106,6 @@ public class BookingService {
                 .toList();
     }
 
-    /** The freed slot is offered to the waitlist before this transaction makes it visible to anyone. */
     private AppointmentResponse cancel(Long appointmentId, Optional<Long> dentistId) {
         Appointment appointment = lockAndLoad(appointmentId, dentistId);
         appointment.cancel(clock.instant());

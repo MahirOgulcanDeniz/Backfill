@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-/** Everything is stored as an instant; calendar rules are evaluated in the clinic's time zone. */
 public final class ClinicTime {
 
     public static final ZoneId ZONE = ZoneId.of("Europe/Istanbul");
@@ -26,7 +25,6 @@ public final class ClinicTime {
         return date.atStartOfDay(ZONE).toInstant();
     }
 
-    /** The whole of both days, from midnight of the first to midnight after the last. */
     public static TimeRange days(LocalDate from, LocalDate to) {
         if (from.isAfter(to)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "'from' must not be after 'to'");
@@ -44,7 +42,7 @@ public final class ClinicTime {
         return !range.start().isBefore(startOf(EARLIEST)) && !range.end().isAfter(startOf(LATEST));
     }
 
-    // The clinic's UTC offset is a multiple of 15 minutes, so the grid can be computed on epoch seconds.
+    // Istanbul is UTC+3, so epoch seconds line up with the 15-minute grid.
     public static boolean isOnGrid(Instant instant) {
         return instant.getNano() == 0 && instant.getEpochSecond() % SLOT_SECONDS == 0;
     }

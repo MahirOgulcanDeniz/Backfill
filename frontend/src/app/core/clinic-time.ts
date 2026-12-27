@@ -1,8 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-/** The clinic's wall clock is shown whatever time zone the browser is in. */
 const ZONE = 'Europe/Istanbul';
-/** Turkey has stayed on UTC+3 all year since 2016. */
+// UTC+3 all year since 2016
 const OFFSET = '+03:00';
 
 const formats = {
@@ -34,7 +33,6 @@ export class ClinicPipe implements PipeTransform {
   }
 }
 
-/** Calendar dates travel as yyyy-MM-dd strings. */
 export function clinicToday(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date());
 }
@@ -49,7 +47,7 @@ export function toInstant(date: string, time: string): string {
   return `${date}T${time}:00${OFFSET}`;
 }
 
-/** Converts the local midnight a date picker produces, without shifting the day. */
+// The picker returns local midnight; toISOString() could shift the day.
 export function fromPicker(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;

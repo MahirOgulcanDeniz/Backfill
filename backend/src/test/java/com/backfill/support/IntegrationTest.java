@@ -26,7 +26,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Runs against a real PostgreSQL. All subclasses share one application context and one container. */
+// One application context and one PostgreSQL container for all subclasses.
 @SpringBootTest(properties = {
         "backfill.jwt-secret=test-secret-that-is-at-least-32-characters",
         "backfill.scheduling-enabled=false"})
@@ -34,7 +34,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Import({IntegrationTest.Infrastructure.class, TestData.class, TestTokens.class})
 public abstract class IntegrationTest {
 
-    /** A Monday. The clock starts at 08:00, an hour before the test dentists open. */
+    // a Monday; the clock starts at 08:00
     protected static final LocalDate MONDAY = LocalDate.of(2030, 1, 7);
 
     @TestConfiguration(proxyBeanMethods = false)
@@ -82,7 +82,6 @@ public abstract class IntegrationTest {
         return jdbc.queryForObject(sql, Integer.class, args);
     }
 
-    /** Waits until another connection is stuck on a lock. */
     protected void awaitBlockedQuery() {
         long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
         while (count("select count(*) from pg_stat_activity where wait_event_type = 'Lock'") == 0) {
@@ -93,7 +92,7 @@ public abstract class IntegrationTest {
         }
     }
 
-    /** Releases all tasks at the same moment and returns their futures once every one has finished. */
+    // Starts all tasks at the same moment and waits for them.
     protected static <T> List<Future<T>> runTogether(List<Callable<T>> tasks) throws InterruptedException {
         CountDownLatch start = new CountDownLatch(1);
         try (ExecutorService executor = Executors.newFixedThreadPool(tasks.size())) {

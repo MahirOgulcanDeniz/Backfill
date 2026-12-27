@@ -28,7 +28,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-/** Builds a fictional clinic with some history and a few upcoming days, relative to today. */
 @Component
 @ConditionalOnProperty("backfill.demo-mode")
 class DemoSeeder {
@@ -42,7 +41,6 @@ class DemoSeeder {
     private record Row(Long dentistId, Long patientId, Long treatmentId, TimeRange range, String status) {
     }
 
-    /** A past cancellation whose slot went to someone on the waitlist. */
     private record Refill(Row cancelled, Long patientId) {
     }
 
@@ -68,15 +66,13 @@ class DemoSeeder {
         this.clock = clock;
     }
 
-    /** Users are kept, so tokens issued before a reset stay valid. */
+    // Users are kept, so tokens issued before a reset stay valid.
     void replaceAll() {
         jdbc.execute("TRUNCATE dentist, treatment RESTART IDENTITY CASCADE");
 
-        for (DemoAccount account : DemoAccount.values()) {
-            findOrCreate(account.email(), account.fullName(), account.role());
-        }
-        User ayse = findOrCreate(DemoAccount.AYSE.email(), DemoAccount.AYSE.fullName(), Role.PATIENT);
-        User can = findOrCreate(DemoAccount.CAN.email(), DemoAccount.CAN.fullName(), Role.PATIENT);
+        findOrCreate(DemoAccount.ADMIN);
+        User ayse = findOrCreate(DemoAccount.AYSE);
+        User can = findOrCreate(DemoAccount.CAN);
         List<Long> others = new ArrayList<>();
         for (int i = 0; i < OTHER_PATIENTS.size(); i++) {
             others.add(findOrCreate("patient" + i + "@demo.invalid", OTHER_PATIENTS.get(i), Role.PATIENT).getId());
@@ -104,9 +100,8 @@ class DemoSeeder {
         rows.add(booked(mert, ayse, checkup, second, "14:00"));
         rows.add(booked(elif, ayse, cleaning, third, "11:00"));
 
-        // Can is first in line for each of Ayşe's appointments. Two people wait behind him and never
-        // answer, so a declined offer visibly moves on and finally expires. Longer treatments queue
-        // first: a short one also fits a long gap and would otherwise take it.
+        // Can is first in line for each of Ayşe's appointments, two others wait behind him.
+        // Longer treatments come first, since a short one would also fit a long gap.
         List<Treatment> longestFirst = List.of(filling, cleaning, checkup);
         for (int i = 0; i < longestFirst.size(); i++) {
             wait(can.getId(), longestFirst.get(i), today, Duration.ofDays(9 - i));
@@ -225,6 +220,10 @@ class DemoSeeder {
             statement.setTimestamp(8, "CANCELLED".equals(row.status())
                     ? Timestamp.from(start.minus(Duration.ofDays(1))) : null);
         });
+    }
+
+    private User findOrCreate(DemoAccount account) {
+        return findOrCreate(account.email(), account.fullName(), account.role());
     }
 
     private User findOrCreate(String email, String fullName, Role role) {

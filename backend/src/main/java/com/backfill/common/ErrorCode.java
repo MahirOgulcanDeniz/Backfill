@@ -2,7 +2,6 @@ package com.backfill.common;
 
 import org.springframework.http.HttpStatus;
 
-/** Stable identifiers clients can rely on; they are returned in the "code" field of every error. */
 public enum ErrorCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(HttpStatus.UNAUTHORIZED),

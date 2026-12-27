@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 
-/** Stops reading a request body after 64 KB. Tomcat has no such limit for JSON. */
+// Tomcat only limits form bodies, not JSON.
 @Component
 class RequestSizeFilter extends OncePerRequestFilter {
 

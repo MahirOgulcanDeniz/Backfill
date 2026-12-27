@@ -4,7 +4,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { fromPicker, toPicker } from '../core/clinic-time';
 
-/** A date picker that speaks yyyy-MM-dd strings. */
 @Component({
   selector: 'app-date-field',
   imports: [MatDatepickerModule, MatFormFieldModule, MatInputModule],

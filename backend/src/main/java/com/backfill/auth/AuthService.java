@@ -59,7 +59,7 @@ class AuthService {
         String email = normalize(request.email());
         throttle.check(email);
         Optional<User> user = users.findByEmail(email);
-        // Always verify a hash, so response times do not reveal which addresses are registered.
+        // Hash even for unknown addresses, so timing does not reveal who is registered.
         boolean matches = passwordEncoder.matches(
                 request.password(), user.map(User::getPasswordHash).orElse(dummyHash));
         if (user.isEmpty() || !matches) {

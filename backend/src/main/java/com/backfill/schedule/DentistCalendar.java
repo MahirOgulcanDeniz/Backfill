@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Answers when a dentist is at work: weekly working hours minus time off. */
 @Component
 public class DentistCalendar {
 
@@ -31,7 +30,6 @@ public class DentistCalendar {
         return openRanges(dentistId, date, date).stream().anyMatch(open -> open.contains(range));
     }
 
-    /** Projects the weekly hours onto concrete dates. */
     static List<TimeRange> workingRanges(List<WorkingInterval> intervals, LocalDate from, LocalDate to) {
         return from.datesUntil(to.plusDays(1))
                 .flatMap(date -> intervals.stream()

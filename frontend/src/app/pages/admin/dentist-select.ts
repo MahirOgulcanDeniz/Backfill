@@ -5,7 +5,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { loadError } from '../../core/errors';
 import { Dentist } from '../../core/models';
 
-/** Lets the admin pick whose schedule to edit, starting with the first dentist. */
 @Component({
   selector: 'app-dentist-select',
   imports: [MatFormFieldModule, MatSelectModule],

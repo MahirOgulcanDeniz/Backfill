@@ -41,7 +41,7 @@ public class Dentist {
         this.treatments.addAll(treatments);
     }
 
-    /** False as well when either the dentist or the treatment has been deactivated. */
+    // Inactive dentists and treatments cannot be booked.
     public boolean offers(Treatment treatment) {
         return active && treatment.isActive()
                 && treatments.stream().anyMatch(own -> own.getId().equals(treatment.getId()));

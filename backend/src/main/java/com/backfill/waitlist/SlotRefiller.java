@@ -16,16 +16,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Holds a freed slot for the next suitable person on the waitlist.
- *
- * <p>Runs inside the transaction that frees the slot, with the dentist row already locked. There is
- * therefore no moment at which someone else could book the slot between the release and the new hold.
- */
+// Runs in the transaction that frees the slot, with the dentist locked,
+// so nobody can book it between the release and the new hold.
 @Component
 public class SlotRefiller {
 
-    /** Arbitrary but constant key for the advisory lock below. */
     private static final long QUEUE_LOCK = 7_225_345L;
 
     private final WaitlistEntryRepository entries;
@@ -50,14 +45,13 @@ public class SlotRefiller {
         this.clock = clock;
     }
 
-    /** Does nothing when nobody is suitable or too little time is left; the slot is then open to everyone. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void offerToNext(Appointment source) {
         Instant now = clock.instant();
         if (source.getStartsAt().isBefore(now.plus(properties.minOfferLead()))) {
             return;
         }
-        // The released slot must reach the database before a new row may take its place.
+        // The old row must be released in the database before the new one can overlap it.
         appointments.flush();
         lockQueue();
 
@@ -74,10 +68,8 @@ public class SlotRefiller {
         }
     }
 
-    /**
-     * Refills for different dentists look at the same people. Taking turns keeps them from offering
-     * one person two slots, and from deadlocking while they lock patients one after another.
-     */
+    // Refills for different dentists look at the same people. Without this lock one person could
+    // get two offers, and two refills could deadlock on the patient rows.
     private void lockQueue() {
         jdbc.execute("SELECT pg_advisory_xact_lock(" + QUEUE_LOCK + ")");
     }
@@ -90,7 +82,7 @@ public class SlotRefiller {
                 && !appointments.dentistHasActive(dentist.getId(), wanted.start(), wanted.end());
     }
 
-    /** Checked under the patient's lock, because they may be booking or leaving the list right now. */
+    // Locks the patient, who may be booking or leaving the list right now.
     private boolean isPatientFree(Appointment source, WaitlistEntry entry) {
         Long patientId = entry.getPatient().getId();
         TimeRange wanted = wantedRange(source, entry);

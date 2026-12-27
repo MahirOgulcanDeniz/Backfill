@@ -16,7 +16,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import java.time.Instant;
 
-/** A gap held for one person on the waitlist until they answer or the time runs out. */
 @Entity
 public class Offer {
 
@@ -31,12 +30,10 @@ public class Offer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** The cancelled appointment that opened the gap. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source_appointment_id")
     private Appointment source;
 
-    /** The appointment that keeps the slot HELD and becomes BOOKED when accepted. */
     @OneToOne(fetch = FetchType.LAZY)
     private Appointment appointment;
 

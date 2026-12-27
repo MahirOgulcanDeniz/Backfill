@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Role } from './models';
 import { SessionService } from './session.service';
 
-/** Only decides which screens to show; the backend enforces every permission itself. */
+// Decides which screens to show. Permissions are enforced by the backend.
 export function requireRole(role: Role): CanActivateFn {
   return () => {
     const session = inject(SessionService);

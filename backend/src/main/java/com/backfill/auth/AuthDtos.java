@@ -20,7 +20,7 @@ final class AuthDtos {
             @NotBlank @Email @Size(max = 254) String email,
             @NotNull @Size(min = 8, max = 72) String password) {
 
-        /** BCrypt only accepts 72 bytes, and characters such as "ş" take two. */
+        // BCrypt takes at most 72 bytes and "ş" is two.
         @AssertTrue(message = "is too long")
         boolean isPasswordShortEnough() {
             return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;

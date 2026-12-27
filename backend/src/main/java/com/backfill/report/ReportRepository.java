@@ -9,7 +9,6 @@ import org.springframework.data.repository.Repository;
 
 interface ReportRepository extends Repository<Appointment, Long> {
 
-    /** {@code recovered} is true when the appointment came from an accepted waitlist offer. */
     record ReportRow(Long dentistId, Instant startsAt, Instant endsAt, AppointmentStatus status, boolean recovered) {
     }
 

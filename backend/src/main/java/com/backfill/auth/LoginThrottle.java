@@ -9,7 +9,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Component;
 
-/** Blocks an email address for 15 minutes after 10 wrong passwords. Kept in memory, so a restart clears it. */
+// 10 wrong passwords block an address for 15 minutes. In memory only.
 @Component
 class LoginThrottle {
 

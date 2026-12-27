@@ -41,7 +41,6 @@ public class AvailabilityService {
         this.clock = clock;
     }
 
-    /** Free slots = working hours - time off - active appointments. */
     public List<Slot> freeSlots(Long dentistId, Long treatmentId, LocalDate date) {
         Dentist dentist = dentists.findById(dentistId).orElseThrow(() -> ApiException.notFound("Dentist"));
         Treatment treatment = treatments.findById(treatmentId)
