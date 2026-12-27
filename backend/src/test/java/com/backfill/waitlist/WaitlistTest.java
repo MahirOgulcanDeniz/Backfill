@@ -299,6 +299,28 @@ class WaitlistTest extends IntegrationTest {
         assertThat(offers.openOffersOf(zeynep.getId())).hasSize(1);
     }
 
+    /** The two queues list the same two busy people in opposite order, so each refill checks both. */
+    @RepeatedTest(20)
+    void simultaneousCancellationsDoNotDeadlockOnTheSamePeople() throws Exception {
+        Treatment cleaning = data.treatment("Cleaning", 60);
+        Dentist second = data.dentist("Dr. B", filling, cleaning);
+        User emre = data.patient("emre");
+        AppointmentResponse other = data.book(emre, second, filling, TWO_PM);
+        data.book(can, data.dentist("Dr. C", filling), filling, TWO_PM);
+        data.book(zeynep, data.dentist("Dr. D", filling), filling, TWO_PM);
+        waitlist.join(can.getId(), new JoinRequest(filling.getId(), dentist.getId(), MONDAY, MONDAY));
+        join(zeynep, filling);
+        clock.advance(Duration.ofMillis(1));
+        waitlist.join(can.getId(), new JoinRequest(cleaning.getId(), second.getId(), MONDAY, MONDAY));
+
+        List<Future<Boolean>> results = runTogether(List.of(
+                succeeds(this::cancel),
+                succeeds(() -> bookings.cancelOwn(emre.getId(), other.id()))));
+
+        assertThat(results.get(0).get()).isTrue();
+        assertThat(results.get(1).get()).isTrue();
+    }
+
     private EntryResponse join(User patient, Treatment treatment) {
         clock.advance(Duration.ofMillis(1));
         return waitlist.join(patient.getId(), new JoinRequest(treatment.getId(), null, MONDAY, MONDAY));
