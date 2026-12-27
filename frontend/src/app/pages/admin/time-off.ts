@@ -99,6 +99,9 @@ export class AdminTimeOff {
   protected readonly error = computed(() => loadError(this.timeOff));
 
   protected add(): void {
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     this.http
       .post(this.url(), {

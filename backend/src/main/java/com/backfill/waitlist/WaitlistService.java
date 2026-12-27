@@ -49,7 +49,7 @@ public class WaitlistService {
     }
 
     public EntryResponse join(Long patientId, JoinRequest request) {
-        ClinicTime.days(request.dateFrom(), request.dateTo());
+        ClinicTime.days(request.dateFrom(), request.dateTo()); // rejects reversed or absurd ranges
         if (request.dateTo().isBefore(today())) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "The dates are in the past");
         }

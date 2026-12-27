@@ -78,6 +78,9 @@ class TreatmentDialog {
   protected readonly busy = signal(false);
 
   protected save(): void {
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     const url = '/api/admin/treatments';
     const request = this.treatment

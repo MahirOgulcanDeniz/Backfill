@@ -80,6 +80,9 @@ class DentistDialog {
   protected readonly busy = signal(false);
 
   protected save(): void {
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     const url = '/api/admin/dentists';
     const request = this.data.dentist
