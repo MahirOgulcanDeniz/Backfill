@@ -1,0 +1,52 @@
+<div class="page">
+  <h1>Raporlar</h1>
+  <div class="filters">
+    <app-date-field label="Başlangıç" [(value)]="from" />
+    <app-date-field label="Bitiş (dahil)" [(value)]="to" />
+  </div>
+
+  @if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else if (report.hasValue()) {
+    @let data = report.value();
+    <dl>
+      <div class="recovered">
+        <dt>Bekleme listesinin kurtardığı randevu</dt>
+        <dd>{{ data.recovered }}</dd>
+        <dd class="note">
+          @if (data.recoveryRate === null) {
+            Bu tarihlerde iptal yok.
+          } @else {
+            {{ data.cancelled }} iptal içindeki payı {{ percent(data.recoveryRate) }}.
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Doluluk</dt>
+        <dd>{{ percent(data.occupancy.rate) }}</dd>
+        <dd class="note">
+          {{ hoursOf(data.occupancy.workingMinutes) }} çalışma saatinin
+          {{ hoursOf(data.occupancy.bookedMinutes) }} saati randevulu.
+        </dd>
+      </div>
+      <div>
+        <dt>İptal oranı</dt>
+        <dd>{{ percent(data.cancellationRate) }}</dd>
+        <dd class="note">{{ data.cancelled }} randevu iptal edildi.</dd>
+      </div>
+    </dl>
+
+    <app-bar-list caption="Hekimlere göre doluluk" [bars]="dentists()" [max]="1" />
+    @if (busiestDay()) {
+      <div class="pair">
+        <app-bar-list [caption]="'En yoğun gün: ' + busiestDay()" [bars]="days()" />
+        <app-bar-list [caption]="'En yoğun saat: ' + busiestHour()" [bars]="hours()" />
+      </div>
+      <p class="soft">
+        Yoğunluk, başladığı gün ve saate göre randevu sayısıdır. İptaller sayılmaz.
+      </p>
+    } @else {
+      <p class="empty">Bu tarihlerde randevu yok. Daha geniş bir aralık seç.</p>
+    }
+  }
+</div>

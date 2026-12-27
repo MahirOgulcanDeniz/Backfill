@@ -51,5 +51,11 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'raporlar',
+    title: 'Raporlar | backfill',
+    canActivate: [requireRole('ADMIN')],
+    loadComponent: () => import('./pages/reports').then((m) => m.ReportsPage),
+  },
   { path: '**', redirectTo: () => inject(SessionService).home() },
 ];

@@ -70,3 +70,30 @@ export interface Offer extends Slot {
   dentistName: string;
   secondsLeft: number;
 }
+
+export interface Occupancy {
+  bookedMinutes: number;
+  workingMinutes: number;
+  rate: number | null;
+}
+
+export interface Report {
+  occupancy: Occupancy;
+  dentists: { dentistId: number; fullName: string; occupancy: Occupancy }[];
+  days: { day: DayOfWeek; appointments: number }[];
+  hours: { hour: number; appointments: number }[];
+  cancelled: number;
+  cancellationRate: number | null;
+  recovered: number;
+  recoveryRate: number | null;
+}
+
+export const dayNames: [DayOfWeek, string][] = [
+  ['MONDAY', 'Pazartesi'],
+  ['TUESDAY', 'Salı'],
+  ['WEDNESDAY', 'Çarşamba'],
+  ['THURSDAY', 'Perşembe'],
+  ['FRIDAY', 'Cuma'],
+  ['SATURDAY', 'Cumartesi'],
+  ['SUNDAY', 'Pazar'],
+];

@@ -16,7 +16,8 @@ export class SessionService {
 
   readonly current = this.state.asReadonly();
   readonly isAdmin = computed(() => this.state()?.role === 'ADMIN');
-  readonly home = computed(() => (this.isAdmin() ? '/yonetim' : '/randevu-al'));
+  /** Patients land on their appointments, because an open offer there cannot wait. */
+  readonly home = computed(() => (this.isAdmin() ? '/yonetim' : '/randevularim'));
 
   login(email: string, password: string): Observable<Session> {
     return this.open('/api/auth/login', { email, password });

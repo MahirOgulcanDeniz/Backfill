@@ -5,7 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ClinicPipe } from '../../core/clinic-time';
-import { DayOfWeek, WorkingHours, WorkingInterval } from '../../core/models';
+import { DayOfWeek, WorkingHours, WorkingInterval, dayNames } from '../../core/models';
 import { Notifier } from '../../core/notifier';
 import { DentistSelect } from './dentist-select';
 
@@ -14,16 +14,6 @@ interface Day {
   name: string;
   intervals: WorkingInterval[];
 }
-
-const dayNames: [DayOfWeek, string][] = [
-  ['MONDAY', 'Pazartesi'],
-  ['TUESDAY', 'Salı'],
-  ['WEDNESDAY', 'Çarşamba'],
-  ['THURSDAY', 'Perşembe'],
-  ['FRIDAY', 'Cuma'],
-  ['SATURDAY', 'Cumartesi'],
-  ['SUNDAY', 'Pazar'],
-];
 
 @Component({
   selector: 'app-admin-working-hours',

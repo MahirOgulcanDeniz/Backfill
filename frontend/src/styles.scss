@@ -79,6 +79,9 @@ h2 {
 p {
   margin: 0;
 }
+a {
+  color: var(--blue);
+}
 
 :focus-visible {
   outline: 3px solid var(--blue);

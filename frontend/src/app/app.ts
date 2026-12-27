@@ -7,7 +7,10 @@ const patientLinks = [
   { path: '/randevu-al', label: 'Randevu al' },
   { path: '/randevularim', label: 'Randevularım' },
 ];
-const adminLinks = [{ path: '/yonetim', label: 'Yönetim' }];
+const adminLinks = [
+  { path: '/yonetim', label: 'Yönetim' },
+  { path: '/raporlar', label: 'Raporlar' },
+];
 
 @Component({
   selector: 'app-root',

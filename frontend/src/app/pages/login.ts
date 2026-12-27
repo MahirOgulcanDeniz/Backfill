@@ -37,7 +37,7 @@ export class LoginPage {
       name: 'Hasta Can',
       hint: 'Bekleme listesinde ilk sırada. Boşalan saat ona teklif edilir.',
     },
-    { id: 'ADMIN', name: 'Admin', hint: 'Randevuları, hekimleri ve çalışma saatlerini yönetir.' },
+    { id: 'ADMIN', name: 'Admin', hint: 'Randevuları ve hekimleri yönetir, raporları görür.' },
   ];
 
   protected readonly form = this.fb.group({

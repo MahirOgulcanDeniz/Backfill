@@ -1,0 +1,54 @@
+dl {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1.5fr 1fr 1fr;
+    align-items: start;
+  }
+}
+dt {
+  font-weight: 550;
+}
+dd {
+  margin: 0;
+  font: 700 2.4rem/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+dd.note {
+  color: var(--ink-soft);
+  font:
+    400 1rem/1.4 'Figtree Variable',
+    sans-serif;
+  letter-spacing: 0;
+}
+dl > div:not(.recovered) {
+  @media (min-width: 48rem) {
+    padding-top: 1.25rem;
+  }
+}
+.recovered {
+  padding: 1.25rem;
+  border-radius: 10px;
+  background: var(--wax);
+  color: #4d0d1f;
+
+  dd {
+    font-size: 4rem;
+    line-height: 1;
+  }
+  .note {
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
+.pair {
+  display: grid;
+  gap: 2rem 3rem;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
