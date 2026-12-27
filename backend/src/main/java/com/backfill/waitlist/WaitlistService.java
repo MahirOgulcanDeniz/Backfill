@@ -23,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class WaitlistService {
 
+    private static final int MAX_ENTRIES = 10;
+
     private final WaitlistEntryRepository entries;
     private final OfferRepository offers;
     private final OfferService offerService;
@@ -48,8 +50,9 @@ public class WaitlistService {
     }
 
     public EntryResponse join(Long patientId, JoinRequest request) {
-        if (request.dateFrom().isAfter(request.dateTo()) || request.dateTo().isBefore(today())) {
-            throw new ApiException(ErrorCode.VALIDATION_FAILED, "The date range is empty or in the past");
+        ClinicTime.days(request.dateFrom(), request.dateTo());
+        if (request.dateTo().isBefore(today())) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "The dates are in the past");
         }
         Treatment treatment = treatments.findById(request.treatmentId()).filter(Treatment::isActive)
                 .orElseThrow(() -> ApiException.notFound("Treatment"));
@@ -61,8 +64,12 @@ public class WaitlistService {
 
         // Locking the patient makes a double click see the entry created by the first one.
         User patient = users.findByIdForUpdate(patientId).orElseThrow(() -> ApiException.notFound("Patient"));
-        if (entries.findActive(patientId, today()).stream().anyMatch(entry -> isSameWish(entry, request))) {
+        List<WaitlistEntry> active = entries.findActive(patientId, today());
+        if (active.stream().anyMatch(entry -> isSameWish(entry, request))) {
             throw new ApiException(ErrorCode.ALREADY_ON_WAITLIST, "You are already waiting for this treatment");
+        }
+        if (active.size() >= MAX_ENTRIES) {
+            throw new ApiException(ErrorCode.WAITLIST_FULL, "You are already on the waitlist " + MAX_ENTRIES + " times");
         }
         return EntryResponse.from(entries.save(new WaitlistEntry(
                 patient, treatment, dentist, request.dateFrom(), request.dateTo(), clock.instant())));
@@ -75,10 +82,14 @@ public class WaitlistService {
         pendingOffer.ifPresent(offerId -> offerService.decline(patientId, offerId));
 
         users.findByIdForUpdate(patientId);
-        entries.findByIdAndPatientId(entryId, patientId)
-                .filter(entry -> entries.isWaiting(entry.getId()))
-                .orElseThrow(() -> ApiException.notFound("Waitlist entry"))
-                .leave();
+        WaitlistEntry entry = entries.findByIdAndPatientId(entryId, patientId)
+                .filter(e -> entries.isWaiting(e.getId()))
+                .orElseThrow(() -> ApiException.notFound("Waitlist entry"));
+        // An offer may have arrived before the lock. Declining it here would lock the dentist after the patient.
+        if (offers.findPendingIdOfEntry(entryId).isPresent()) {
+            throw new ApiException(ErrorCode.CONFLICT, "An offer has just arrived for this entry");
+        }
+        entry.leave();
     }
 
     private static boolean isSameWish(WaitlistEntry entry, JoinRequest request) {

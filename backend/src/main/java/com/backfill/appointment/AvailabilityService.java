@@ -46,15 +46,16 @@ public class AvailabilityService {
         Dentist dentist = dentists.findById(dentistId).orElseThrow(() -> ApiException.notFound("Dentist"));
         Treatment treatment = treatments.findById(treatmentId)
                 .orElseThrow(() -> ApiException.notFound("Treatment"));
-        if (!dentist.offers(treatment)) {
+        TimeRange day = ClinicTime.days(date, date);
+        Instant now = clock.instant();
+        if (!dentist.offers(treatment) || day.start().isAfter(now.plus(BookingService.BOOKING_WINDOW))) {
             return List.of();
         }
-        TimeRange day = ClinicTime.days(date, date);
         List<TimeRange> busy = appointments.findActive(dentistId, day.start(), day.end()).stream()
                 .map(Appointment::range)
                 .toList();
         List<TimeRange> free = TimeRange.subtract(calendar.openRanges(dentistId, date, date), busy);
-        return slotsIn(free, treatment.getDurationMinutes(), clock.instant());
+        return slotsIn(free, treatment.getDurationMinutes(), now);
     }
 
     static List<Slot> slotsIn(List<TimeRange> freeRanges, int durationMinutes, Instant now) {

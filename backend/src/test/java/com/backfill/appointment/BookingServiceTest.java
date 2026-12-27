@@ -119,6 +119,9 @@ class BookingServiceTest extends IntegrationTest {
         assertRejected(ErrorCode.SLOT_NOT_BOOKABLE, at(MONDAY, "14:10"));
         assertRejected(ErrorCode.SLOT_NOT_BOOKABLE, at(MONDAY, "11:45"));
         assertRejected(ErrorCode.SLOT_NOT_BOOKABLE, at(MONDAY, "16:45"));
+        assertRejected(ErrorCode.SLOT_NOT_BOOKABLE, at(MONDAY.plusDays(181), "14:00"));
+        assertRejected(ErrorCode.SLOT_NOT_BOOKABLE, Instant.MAX);
+        assertRejected(ErrorCode.SLOT_IN_PAST, Instant.MIN);
 
         Treatment implant = data.treatment("Implant", 30);
         assertFailsWith(ErrorCode.TREATMENT_NOT_OFFERED, () -> data.book(patient, dentist, implant, TWO_PM));

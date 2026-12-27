@@ -2,6 +2,7 @@ package com.backfill.support;
 
 import com.backfill.auth.TestTokens;
 import com.backfill.common.ClinicTime;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -79,6 +80,17 @@ public abstract class IntegrationTest {
 
     protected int count(String sql, Object... args) {
         return jdbc.queryForObject(sql, Integer.class, args);
+    }
+
+    /** Waits until another connection is stuck on a lock. */
+    protected void awaitBlockedQuery() {
+        long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (count("select count(*) from pg_stat_activity where wait_event_type = 'Lock'") == 0) {
+            if (System.nanoTime() > deadline) {
+                throw new AssertionError("Nothing is waiting for a lock");
+            }
+            Thread.onSpinWait();
+        }
     }
 
     /** Releases all tasks at the same moment and returns their futures once every one has finished. */

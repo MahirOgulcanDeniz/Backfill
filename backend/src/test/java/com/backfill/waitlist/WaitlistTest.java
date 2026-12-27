@@ -17,13 +17,18 @@ import com.backfill.waitlist.WaitlistDtos.JoinRequest;
 import com.backfill.waitlist.WaitlistDtos.OfferResponse;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class WaitlistTest extends IntegrationTest {
 
@@ -44,6 +49,9 @@ class WaitlistTest extends IntegrationTest {
 
     @Autowired
     private OfferExpiryJob expiryJob;
+
+    @Autowired
+    private PlatformTransactionManager transactions;
 
     private Treatment filling;
     private Dentist dentist;
@@ -232,6 +240,40 @@ class WaitlistTest extends IntegrationTest {
         join(can, filling);
 
         assertFailsWith(ErrorCode.ALREADY_ON_WAITLIST, () -> join(can, filling));
+    }
+
+    @Test
+    void thereIsALimitOnOpenEntries() {
+        for (int i = 0; i < 10; i++) {
+            join(can, data.treatment("Treatment " + i, 30));
+        }
+
+        assertFailsWith(ErrorCode.WAITLIST_FULL, () -> join(can, filling));
+    }
+
+    @Test
+    void absurdDatesAreRejected() {
+        assertFailsWith(ErrorCode.VALIDATION_FAILED, () -> waitlist.join(can.getId(),
+                new JoinRequest(filling.getId(), null, MONDAY, LocalDate.MAX)));
+    }
+
+    @Test
+    void leavingFailsWhenAnOfferArrivesAtTheSameTime() throws Exception {
+        EntryResponse entry = join(can, filling);
+
+        try (ExecutorService executor = Executors.newSingleThreadExecutor()) {
+            Future<Boolean> left = new TransactionTemplate(transactions).execute(status -> {
+                jdbc.queryForList("select id from app_user where id = ? for update", can.getId());
+                Future<Boolean> leaving = executor.submit(succeeds(() -> waitlist.leave(can.getId(), entry.id())));
+                awaitBlockedQuery();
+                cancel();
+                return leaving;
+            });
+            assertThat(left.get()).isFalse();
+        }
+
+        assertThat(offers.openOffersOf(can.getId())).hasSize(1);
+        assertThat(waitlist.activeEntriesOf(can.getId())).hasSize(1);
     }
 
     @Test

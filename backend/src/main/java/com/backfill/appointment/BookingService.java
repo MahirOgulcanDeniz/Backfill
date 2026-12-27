@@ -13,6 +13,7 @@ import com.backfill.user.User;
 import com.backfill.user.UserRepository;
 import com.backfill.waitlist.SlotRefiller;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -28,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class BookingService {
+
+    static final Duration BOOKING_WINDOW = Duration.ofDays(180);
 
     public record BookingResult(AppointmentResponse appointment, boolean created) {
     }
@@ -53,6 +56,7 @@ public class BookingService {
 
     /** Repeating an identical request (a double click) returns the existing appointment. */
     public BookingResult book(Long patientId, BookingRequest request) {
+        requireBookableDate(request.startsAt());
         Dentist dentist = dentists.findByIdForUpdate(request.dentistId())
                 .orElseThrow(() -> ApiException.notFound("Dentist"));
 
@@ -118,13 +122,19 @@ public class BookingService {
         return appointments.findById(appointmentId).orElseThrow(() -> ApiException.notFound("Appointment"));
     }
 
+    private void requireBookableDate(Instant startsAt) {
+        Instant now = clock.instant();
+        if (!startsAt.isAfter(now)) {
+            throw new ApiException(ErrorCode.SLOT_IN_PAST, "The slot is in the past");
+        }
+        if (startsAt.isAfter(now.plus(BOOKING_WINDOW))) {
+            throw new ApiException(ErrorCode.SLOT_NOT_BOOKABLE, "The slot is too far in the future");
+        }
+    }
+
     private void requireBookable(Dentist dentist, Treatment treatment, TimeRange range) {
         if (!dentist.offers(treatment)) {
             throw new ApiException(ErrorCode.TREATMENT_NOT_OFFERED, "The dentist does not offer this treatment");
-        }
-        Instant now = clock.instant();
-        if (!range.start().isAfter(now)) {
-            throw new ApiException(ErrorCode.SLOT_IN_PAST, "The slot is in the past");
         }
         if (!ClinicTime.isOnGrid(range.start()) || !calendar.isOpen(dentist.getId(), range)) {
             throw new ApiException(ErrorCode.SLOT_NOT_BOOKABLE, "The dentist does not work at this time");
