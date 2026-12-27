@@ -23,6 +23,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query("""
             select count(a) > 0 from Appointment a
+            where a.dentist.id = :dentistId and a.status = BOOKED
+              and a.startsAt < :end and a.endsAt > :start""")
+    boolean dentistHasBooked(Long dentistId, Instant start, Instant end);
+
+    @Query("""
+            select count(a) > 0 from Appointment a
             where a.patient.id = :patientId and a.status in (HELD, BOOKED)
               and a.startsAt < :end and a.endsAt > :start""")
     boolean patientHasActive(Long patientId, Instant start, Instant end);
@@ -36,7 +42,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     @Query("""
             select a from Appointment a
             join fetch a.dentist join fetch a.patient join fetch a.treatment
-            where a.dentist.id = :dentistId and a.status in (HELD, BOOKED) and a.startsAt >= :now""")
+            where a.dentist.id = :dentistId and a.status in (HELD, BOOKED) and a.startsAt >= :now
+            order by a.startsAt""")
     List<Appointment> findUpcomingActive(Long dentistId, Instant now);
 
     @Query("""

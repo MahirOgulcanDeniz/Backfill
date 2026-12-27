@@ -5,6 +5,7 @@ import com.backfill.appointment.AppointmentRepository;
 import com.backfill.appointment.AppointmentResponse;
 import com.backfill.catalog.DentistRepository;
 import com.backfill.common.ApiException;
+import com.backfill.common.ClinicTime;
 import com.backfill.common.ErrorCode;
 import com.backfill.common.TimeRange;
 import com.backfill.schedule.ScheduleDtos.IntervalDto;
@@ -12,6 +13,7 @@ import com.backfill.schedule.ScheduleDtos.TimeOffRequest;
 import com.backfill.schedule.ScheduleDtos.TimeOffResponse;
 import com.backfill.schedule.ScheduleDtos.WorkingHoursRequest;
 import com.backfill.schedule.ScheduleDtos.WorkingHoursResponse;
+import com.backfill.waitlist.OfferService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
@@ -27,15 +29,18 @@ public class ScheduleService {
     private final WorkingIntervalRepository workingIntervals;
     private final TimeOffRepository timeOffs;
     private final AppointmentRepository appointments;
+    private final OfferService offers;
     private final DentistCalendar calendar;
     private final Clock clock;
 
     ScheduleService(DentistRepository dentists, WorkingIntervalRepository workingIntervals,
-            TimeOffRepository timeOffs, AppointmentRepository appointments, DentistCalendar calendar, Clock clock) {
+            TimeOffRepository timeOffs, AppointmentRepository appointments, OfferService offers,
+            DentistCalendar calendar, Clock clock) {
         this.dentists = dentists;
         this.workingIntervals = workingIntervals;
         this.timeOffs = timeOffs;
         this.appointments = appointments;
+        this.offers = offers;
         this.calendar = calendar;
         this.clock = clock;
     }
@@ -68,10 +73,15 @@ public class ScheduleService {
     public TimeOffResponse addTimeOff(Long dentistId, TimeOffRequest request) {
         lockDentist(dentistId);
         TimeRange range = new TimeRange(request.startsAt(), request.endsAt());
-        if (appointments.dentistHasActive(dentistId, range.start(), range.end())) {
-            throw new ApiException(ErrorCode.TIME_OFF_CONFLICT, "There are active appointments during this time off");
+        if (!ClinicTime.isSupported(range)) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "The date is out of range");
         }
-        return TimeOffResponse.from(timeOffs.save(new TimeOff(dentistId, range, request.reason())));
+        if (appointments.dentistHasBooked(dentistId, range.start(), range.end())) {
+            throw new ApiException(ErrorCode.TIME_OFF_CONFLICT, "There are booked appointments during this time off");
+        }
+        TimeOff timeOff = timeOffs.saveAndFlush(new TimeOff(dentistId, range, request.reason()));
+        offers.withdrawDuring(dentistId, range);
+        return TimeOffResponse.from(timeOff);
     }
 
     public void deleteTimeOff(Long dentistId, Long timeOffId) {
@@ -86,9 +96,14 @@ public class ScheduleService {
                 .sorted(Comparator.comparing(IntervalDto::dayOfWeek).thenComparing(IntervalDto::startTime))
                 .toList();
         Instant now = clock.instant();
-        List<AppointmentResponse> affected = appointments.findUpcomingActive(dentistId, now).stream()
-                .filter(appointment -> !calendar.isOpen(dentistId, appointment.range()))
-                .sorted(Comparator.comparing(Appointment::getStartsAt))
+        List<Appointment> upcoming = appointments.findUpcomingActive(dentistId, now);
+        if (upcoming.isEmpty()) {
+            return new WorkingHoursResponse(intervals, List.of());
+        }
+        List<TimeRange> open = calendar.openRanges(
+                dentistId, ClinicTime.dateOf(now), ClinicTime.dateOf(upcoming.getLast().getStartsAt()));
+        List<AppointmentResponse> affected = upcoming.stream()
+                .filter(appointment -> open.stream().noneMatch(range -> range.contains(appointment.range())))
                 .map(AppointmentResponse::from)
                 .toList();
         return new WorkingHoursResponse(intervals, affected);

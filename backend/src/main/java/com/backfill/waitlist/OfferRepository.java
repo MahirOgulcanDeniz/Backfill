@@ -24,6 +24,13 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
     List<Long> findDueIds(Instant now);
 
     @Query("""
+            select o from Offer o join o.appointment a
+            where a.dentist.id = :dentistId and o.status = PENDING
+              and a.startsAt < :end and a.endsAt > :start
+            order by a.startsAt""")
+    List<Offer> findPendingDuring(Long dentistId, Instant start, Instant end);
+
+    @Query("""
             select o from Offer o
             join fetch o.appointment a join fetch a.dentist join fetch a.treatment
             where o.patient.id = :patientId and o.status = PENDING and o.expiresAt > :now""")

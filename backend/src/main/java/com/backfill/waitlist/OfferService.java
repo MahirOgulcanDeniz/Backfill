@@ -2,6 +2,7 @@ package com.backfill.waitlist;
 
 import com.backfill.catalog.DentistRepository;
 import com.backfill.common.ApiException;
+import com.backfill.common.TimeRange;
 import com.backfill.waitlist.WaitlistDtos.OfferResponse;
 import java.time.Clock;
 import java.time.Instant;
@@ -50,6 +51,14 @@ public class OfferService {
     public void expireIfDue(Long offerId) {
         Offer offer = lockAndLoad(offerId, offers.findDentistId(offerId));
         if (offer.isPending() && offer.isDue(clock.instant())) {
+            offer.expire();
+            refiller.offerToNext(offer.getSource());
+        }
+    }
+
+    /** Called with the dentist already locked and the time off saved, so only what is still open is offered again. */
+    public void withdrawDuring(Long dentistId, TimeRange timeOff) {
+        for (Offer offer : offers.findPendingDuring(dentistId, timeOff.start(), timeOff.end())) {
             offer.expire();
             refiller.offerToNext(offer.getSource());
         }
