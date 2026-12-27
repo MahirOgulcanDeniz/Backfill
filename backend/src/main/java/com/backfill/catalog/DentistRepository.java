@@ -13,6 +13,8 @@ public interface DentistRepository extends JpaRepository<Dentist, Long> {
     @EntityGraph(attributePaths = "treatments")
     List<Dentist> findAllByOrderByFullName();
 
+    List<Dentist> findByActiveTrueOrderByFullName();
+
     @Query("""
             select d from Dentist d join d.treatments t
             where d.active = true and t.active = true and t.id = :treatmentId

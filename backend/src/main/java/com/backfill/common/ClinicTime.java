@@ -10,6 +10,7 @@ public final class ClinicTime {
     public static final ZoneId ZONE = ZoneId.of("Europe/Istanbul");
     public static final int SLOT_MINUTES = 15;
 
+    private static final int MAX_YEARS = 2;
     private static final long SLOT_SECONDS = SLOT_MINUTES * 60L;
 
     private ClinicTime() {
@@ -27,6 +28,9 @@ public final class ClinicTime {
     public static TimeRange days(LocalDate from, LocalDate to) {
         if (from.isAfter(to)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "'from' must not be after 'to'");
+        }
+        if (from.plusYears(MAX_YEARS).isBefore(to)) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "The date range is too long");
         }
         return new TimeRange(startOf(from), startOf(to.plusDays(1)));
     }
