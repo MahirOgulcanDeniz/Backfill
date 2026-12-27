@@ -42,6 +42,10 @@ class DemoSeeder {
     private record Row(Long dentistId, Long patientId, Long treatmentId, TimeRange range, String status) {
     }
 
+    /** A past cancellation whose slot went to someone on the waitlist. */
+    private record Refill(Row cancelled, Long patientId) {
+    }
+
     private final JdbcTemplate jdbc;
     private final UserRepository users;
     private final TreatmentRepository treatments;
@@ -72,6 +76,7 @@ class DemoSeeder {
             findOrCreate(account.email(), account.fullName(), account.role());
         }
         User ayse = findOrCreate(DemoAccount.AYSE.email(), DemoAccount.AYSE.fullName(), Role.PATIENT);
+        User can = findOrCreate(DemoAccount.CAN.email(), DemoAccount.CAN.fullName(), Role.PATIENT);
         List<Long> others = new ArrayList<>();
         for (int i = 0; i < OTHER_PATIENTS.size(); i++) {
             others.add(findOrCreate("patient" + i + "@demo.invalid", OTHER_PATIENTS.get(i), Role.PATIENT).getId());
@@ -99,14 +104,28 @@ class DemoSeeder {
         rows.add(booked(mert, ayse, checkup, second, "14:00"));
         rows.add(booked(elif, ayse, cleaning, third, "11:00"));
 
+        // Can is first in line for each of Ayşe's appointments. Two people wait behind him and never
+        // answer, so a declined offer visibly moves on and finally expires. Longer treatments queue
+        // first: a short one also fits a long gap and would otherwise take it.
+        List<Treatment> longestFirst = List.of(filling, cleaning, checkup);
+        for (int i = 0; i < longestFirst.size(); i++) {
+            wait(can.getId(), longestFirst.get(i), today, Duration.ofDays(9 - i));
+            wait(others.get(0), longestFirst.get(i), today, Duration.ofDays(6 - i));
+            wait(others.get(1), longestFirst.get(i), today, Duration.ofDays(3 - i));
+        }
+
+        List<Long> regulars = others.subList(2, others.size());
+        List<Refill> refills = new ArrayList<>();
         Random random = new Random(42);
         for (Dentist dentist : List.of(elif, mert, selin)) {
-            fillCalendar(dentist, others, today, rows, random);
+            fillCalendar(dentist, regulars, today, rows, refills, random);
         }
         insert(rows);
+        refills.forEach(this::insert);
     }
 
-    private void fillCalendar(Dentist dentist, List<Long> patients, LocalDate today, List<Row> rows, Random random) {
+    private void fillCalendar(Dentist dentist, List<Long> patients, LocalDate today, List<Row> rows,
+            List<Refill> refills, Random random) {
         List<Treatment> offered = dentist.getTreatments().stream()
                 .sorted((a, b) -> a.getId().compareTo(b.getId()))
                 .toList();
@@ -120,12 +139,19 @@ class DemoSeeder {
                 TimeRange range = TimeRange.ofMinutes(cursor, treatment.getDurationMinutes());
                 Long patientId = patients.get(random.nextInt(patients.size()));
                 boolean wanted = random.nextInt(100) < (past ? 75 : 45);
-                if (!wanted || !open.contains(range) || isBusy(rows, dentist.getId(), patientId, range)) {
+                if (!wanted || !open.contains(range) || isBusy(rows, refills, dentist.getId(), patientId, range)) {
                     cursor = cursor.plus(Duration.ofMinutes(ClinicTime.SLOT_MINUTES * 2L));
                     continue;
                 }
-                rows.add(new Row(dentist.getId(), patientId, treatment.getId(), range,
-                        past ? pastStatus(random) : "BOOKED"));
+                Row row = new Row(dentist.getId(), patientId, treatment.getId(), range,
+                        past ? pastStatus(random) : "BOOKED");
+                Long next = patients.get(random.nextInt(patients.size()));
+                if ("CANCELLED".equals(row.status()) && !isBusy(rows, refills, null, next, range)
+                        && !next.equals(patientId) && random.nextInt(100) < 60) {
+                    refills.add(new Refill(row, next));
+                } else {
+                    rows.add(row);
+                }
                 cursor = range.end();
             }
         }
@@ -136,9 +162,50 @@ class DemoSeeder {
         return roll < 80 ? "BOOKED" : roll < 93 ? "CANCELLED" : "NO_SHOW";
     }
 
-    private static boolean isBusy(List<Row> rows, Long dentistId, Long patientId, TimeRange range) {
+    private static boolean isBusy(
+            List<Row> rows, List<Refill> refills, Long dentistId, Long patientId, TimeRange range) {
         return rows.stream().anyMatch(row -> row.range().overlaps(range)
-                && (row.dentistId().equals(dentistId) || row.patientId().equals(patientId)));
+                        && (row.dentistId().equals(dentistId) || row.patientId().equals(patientId)))
+                || refills.stream().anyMatch(refill -> refill.cancelled().range().overlaps(range)
+                        && refill.patientId().equals(patientId));
+    }
+
+    private void wait(Long patientId, Treatment treatment, LocalDate today, Duration waitingFor) {
+        jdbc.update("""
+                INSERT INTO waitlist_entry (patient_id, treatment_id, date_from, date_to, status, created_at)
+                VALUES (?, ?, ?, ?, 'WAITING', ?)""",
+                patientId, treatment.getId(), today, today.plusDays(DAYS_AHEAD),
+                Timestamp.from(clock.instant().minus(waitingFor)));
+    }
+
+    private void insert(Refill refill) {
+        Row slot = refill.cancelled();
+        Timestamp start = Timestamp.from(slot.range().start());
+        Timestamp end = Timestamp.from(slot.range().end());
+        LocalDate date = ClinicTime.dateOf(slot.range().start());
+        Timestamp joinedAt = Timestamp.from(slot.range().start().minus(Duration.ofDays(5)));
+        Timestamp cancelledAt = Timestamp.from(slot.range().start().minus(Duration.ofDays(1)));
+        jdbc.update("""
+                WITH source AS (
+                    INSERT INTO appointment (dentist_id, patient_id, treatment_id, starts_at, ends_at, status,
+                                             created_at, cancelled_at)
+                    VALUES (?, ?, ?, ?, ?, 'CANCELLED', ?, ?) RETURNING id
+                ), refilled AS (
+                    INSERT INTO appointment (dentist_id, patient_id, treatment_id, starts_at, ends_at, status,
+                                             created_at)
+                    VALUES (?, ?, ?, ?, ?, 'BOOKED', ?) RETURNING id
+                ), entry AS (
+                    INSERT INTO waitlist_entry (patient_id, treatment_id, date_from, date_to, status, created_at)
+                    VALUES (?, ?, ?, ?, 'FULFILLED', ?) RETURNING id
+                )
+                INSERT INTO offer (source_appointment_id, appointment_id, waitlist_entry_id, patient_id, status,
+                                   created_at, expires_at)
+                SELECT source.id, refilled.id, entry.id, ?, 'ACCEPTED', ?, ? FROM source, refilled, entry""",
+                slot.dentistId(), slot.patientId(), slot.treatmentId(), start, end, joinedAt, cancelledAt,
+                slot.dentistId(), refill.patientId(), slot.treatmentId(), start, end, cancelledAt,
+                refill.patientId(), slot.treatmentId(), date, date, joinedAt,
+                refill.patientId(), cancelledAt,
+                Timestamp.from(cancelledAt.toInstant().plus(Duration.ofMinutes(15))));
     }
 
     private void insert(List<Row> rows) {
