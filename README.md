@@ -8,7 +8,7 @@ The interface is in Turkish and works on phones too.
 
 ## Try it
 
-[Start the app](#running-the-app) in demo mode, then:
+Open the [live demo](https://backfill-production-92ccde95.up.railway.app) or [run it yourself](#running-the-app) in demo mode, then:
 
 1. Enter as **Hasta Ayşe** and cancel an upcoming appointment.
 2. Sign out and enter as **Hasta Can**. The free slot is waiting with a countdown.
